@@ -104,6 +104,19 @@ as `codec.rasterMode`:
   text path today; per-page rendering of scanned pages lands with OCR.
 </Note>
 
+## Image Metadata
+
+EXIF mixes privacy-sensitive fields (GPS, device serial, capture timestamp)
+with benign ones a viewer needs to render the image correctly, so what happens
+to it on re-encode is a policy. It is carried on the audit as
+`codec.exifPolicy`:
+
+| Policy | Behavior |
+|--------|----------|
+| `strip` | Drop the metadata, keeping only the tags the image structurally requires to stay renderable. The default |
+| `strip_sensitive` | Drop only the privacy-sensitive fields (GPS, device, timestamps), keeping the rest |
+| `retain` | Leave the metadata untouched |
+
 ## Filtering Documents
 
 List endpoints filter by format, modality, name, or content hash:

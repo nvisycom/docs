@@ -281,11 +281,17 @@ whose analysis ran no enricher has none and responds 404.
 ## Redactions
 
 ```typescript
+listRedactions(workspaceId: string, query?: CursorPagination & WorkspaceRedactionsQuery): Promise<WorkspaceRedactionResultPage>
 getReview(workspaceId: string, redactionId: string): Promise<Audit>
 ```
 
-Returns the redaction's review audit — what was redacted and why — independent
-of the detection it came from.
+`listRedactions` lists a workspace's redactions across every detection;
+`WorkspaceRedactionsQuery` narrows them by `detectionId` or `documentId`. To
+list the redactions of one detection, `detections.listRedactions` takes the
+detection id directly.
+
+`getReview` returns the redaction's review audit — what was redacted and why —
+independent of the detection it came from.
 
 ## Reviews
 
