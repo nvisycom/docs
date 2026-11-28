@@ -1,0 +1,77 @@
+---
+import CardIcon from "./CardIcon.astro";
+
+/**
+ * A card after linear.app/docs: a filled panel, the icon alone in its upper
+ * half above a hairline, the title and description below. With `href` the
+ * whole card is a link.
+ */
+export interface Props {
+	title: string;
+	icon?: string;
+	href?: string;
+}
+
+const { title, icon, href } = Astro.props;
+const Root = href ? "a" : "div";
+---
+
+<Root href={href} class:list={["nv-card not-content", { "nv-card-link": href }]}>
+	{
+		icon && (
+			<span class="nv-card-art">
+				<CardIcon name={icon} />
+			</span>
+		)
+	}
+	<span class="nv-card-text">
+		<span class="nv-card-title">{title}</span>
+		<span class="nv-card-body"><slot /></span>
+	</span>
+</Root>
+
+<style>
+	.nv-card {
+		display: flex;
+		flex-direction: column;
+		border: 1px solid var(--sl-color-hairline);
+		border-radius: 0.625rem;
+		background-color: var(--nv-surface);
+		color: var(--sl-color-gray-3);
+		text-decoration: none;
+		overflow: hidden;
+		transition:
+			background-color 0.15s ease,
+			border-color 0.15s ease;
+	}
+	.nv-card-link:hover {
+		background-color: var(--nv-surface-hover);
+		border-color: var(--sl-color-gray-5);
+	}
+	.nv-card-art {
+		display: flex;
+		align-items: flex-start;
+		min-height: 5.5rem;
+		padding: 1rem 1.125rem;
+		border-bottom: 1px solid var(--sl-color-hairline);
+		color: var(--sl-color-white);
+	}
+	.nv-card-text {
+		display: flex;
+		flex-direction: column;
+		gap: 0.25rem;
+		padding: 0.875rem 1.125rem 1rem;
+	}
+	.nv-card-title {
+		color: var(--sl-color-white);
+		font-size: var(--sl-text-sm);
+		font-weight: 500;
+	}
+	.nv-card-body {
+		font-size: var(--sl-text-xs);
+		line-height: 1.5;
+	}
+	.nv-card-body :global(p) {
+		margin: 0;
+	}
+</style>

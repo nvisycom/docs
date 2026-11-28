@@ -1,0 +1,59 @@
+---
+import { Icon } from "@astrojs/starlight/components";
+
+/**
+ * A single round button that flips between light and dark, as on Linear,
+ * in place of Starlight's three-way select. It writes the same
+ * `starlight-theme` key Starlight's head script reads, so the choice holds
+ * across pages with no flash.
+ */
+---
+
+<nv-theme-toggle>
+	<button type="button" class="nv-theme" aria-label="Toggle dark mode">
+		<Icon name="sun" class="nv-theme-sun" size="1rem" />
+		<Icon name="moon" class="nv-theme-moon" size="1rem" />
+	</button>
+</nv-theme-toggle>
+
+<script>
+	class ThemeToggle extends HTMLElement {
+		connectedCallback() {
+			this.querySelector("button")?.addEventListener("click", () => {
+				const root = document.documentElement;
+				const next = root.dataset["theme"] === "dark" ? "light" : "dark";
+				root.dataset["theme"] = next;
+				try {
+					localStorage.setItem("starlight-theme", next);
+				} catch {
+					// Storage blocked: the choice lasts for this page only.
+				}
+			});
+		}
+	}
+	customElements.define("nv-theme-toggle", ThemeToggle);
+</script>
+
+<style>
+	.nv-theme {
+		display: inline-flex;
+		align-items: center;
+		justify-content: center;
+		width: 2rem;
+		height: 2rem;
+		border: 1px solid var(--sl-color-hairline);
+		border-radius: 999px;
+		background: transparent;
+		color: var(--sl-color-gray-2);
+		cursor: pointer;
+	}
+	.nv-theme:hover {
+		color: var(--sl-color-white);
+		border-color: var(--sl-color-gray-5);
+	}
+	/* Show the icon of the theme a click switches to. */
+	:global([data-theme="dark"]) .nv-theme :global(.nv-theme-moon),
+	:global([data-theme="light"]) .nv-theme :global(.nv-theme-sun) {
+		display: none;
+	}
+</style>

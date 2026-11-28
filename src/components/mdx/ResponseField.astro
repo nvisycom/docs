@@ -1,0 +1,14 @@
+---
+import Field from "./Field.astro";
+
+/** A field of a response object. */
+export interface Props {
+	name: string;
+	type?: string;
+	required?: boolean;
+}
+
+const { name, type, required } = Astro.props;
+---
+
+<Field name={name} type={type} required={required}><slot /></Field>

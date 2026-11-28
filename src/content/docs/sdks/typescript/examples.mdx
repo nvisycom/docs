@@ -1,0 +1,483 @@
+---
+title: "Examples"
+description: "Code examples for common use cases with the TypeScript SDK"
+---
+
+All examples assume a configured client:
+
+```typescript
+import { Nvisy } from "@nvisy/sdk";
+
+const client = new Nvisy({ apiToken: process.env.NVISY_API_TOKEN! });
+```
+
+## End-to-End Redaction
+
+Upload a document, detect sensitive data, review, then redact:
+
+```typescript
+import { readFile } from "node:fs/promises";
+
+const workspaceId = "..."; // from client.workspaces.listWorkspaces()
+const pipelineId = "...";  // from client.pipelines.listPipelines(workspaceId)
+
+// 1. Upload
+const bytes = await readFile("./contract.pdf");
+const [document] = await client.documents.uploadDocuments(
+  workspaceId,
+  new File([bytes], "contract.pdf", { type: "application/pdf" }),
+);
+
+// 2. Detect
+const detection = await client.detections.createDetection(workspaceId, pipelineId, {
+  documentId: document.id,
+});
+
+// 3. Wait for analysis to settle. The stream ends once the detection settles.
+let status = detection.status;
+
+for await (const event of client.detections.streamEvents(workspaceId, detection.id)) {
+  status = event.status;
+}
+
+if (status !== "complete") {
+  const settled = await client.detections.getDetection(workspaceId, detection.id);
+  throw new Error(`Detection ${settled.id} ended as ${settled.status}: ${settled.error ?? ""}`);
+}
+
+// 4. Review the analysis
+const audit = await client.detections.getAnalysis(workspaceId, detection.id);
+console.log(`${audit.report.parts.length} parts analyzed`);
+
+// 5. Apply redactions
+const redaction = await client.detections.createRedaction(workspaceId, detection.id, {});
+console.log(redaction.id, redaction.outputDocumentId);
+```
+
+:::note
+A detection moves through `pending` → `executing` → `complete` or `failed`.
+Redaction is a separate step that leaves that status alone — nothing is
+modified until you call `createRedaction`, and each call produces a new
+redaction.
+:::
+
+## Redacting With Reviewer Edits
+
+Omit `edits` to redact with the policy decisions exactly as detected, or supply
+an `EditSet` to layer a reviewer's corrections over the analysis first —
+suppress a false positive, retag a finding, or add one the analysis missed.
+
+An `EditSet` holds one list per modality — `text`, `tabular`, `image`, and
+`audio` — and every entry is tagged with an `op`:
+
+```typescript
+const corrected = await client.detections.createRedaction(workspaceId, detection.id, {
+  edits: {
+    text: [
+      // Each entry is { op: "add" | "retag" | "suppress", ... }; see the
+      // TextEdit schema for the fields each op carries. An `add` has no id —
+      // the engine mints one when the edit is applied.
+    ],
+  },
+});
+```
+
+## Downloading the Redacted Document
+
+A redaction's `outputDocumentId` points at a normal workspace document, so it
+downloads through the documents service:
+
+```typescript
+import { writeFile } from "node:fs/promises";
+
+const response = await client.documents.downloadDocument(
+  workspaceId,
+  redaction.outputDocumentId!,
+);
+
+await writeFile("./contract-redacted.pdf", Buffer.from(await response.arrayBuffer()));
+```
+
+## Ad-Hoc Detection Without a Pipeline
+
+Name the policies directly when you do not want a saved pipeline:
+
+```typescript
+const policies = await client.policies.listPolicies(workspaceId);
+
+const detection = await client.detections.createAdhocDetection(workspaceId, {
+  documentId: document.id,
+  policyIds: policies.items.slice(0, 2).map((policy) => policy.id),
+});
+```
+
+## Reporting Live Progress
+
+Each event is a `DetectionStatusEvent` — `{ detectionId, status }` — so the same
+stream can drive a progress indicator. Break out of the loop to close it early:
+
+```typescript
+for await (const event of client.detections.streamEvents(workspaceId, detection.id)) {
+  console.log(`detection ${event.detectionId} is now ${event.status}`);
+  if (event.status === "failed") break;
+}
+```
+
+:::note
+The stream closes on its own once the detection settles, so the loop
+terminates without a timeout. If the connection drops early, re-read the
+detection with `getDetection` — the detection row is the source of truth.
+:::
+
+For full control over the `text/event-stream` body, `events` returns the raw
+`Response` instead:
+
+```typescript
+const response = await client.detections.events(workspaceId, detection.id);
+const reader = response.body!.getReader();
+```
+
+## Batch Uploads
+
+`uploadDocuments` accepts an array and returns metadata for each document:
+
+```typescript
+const documents = await client.documents.uploadDocuments(workspaceId, [
+  new File([await readFile("./a.pdf")], "a.pdf"),
+  new File([await readFile("./b.png")], "b.png"),
+]);
+
+const detections = await Promise.all(
+  documents.map((document) =>
+    client.detections.createDetection(workspaceId, pipelineId, {
+      documentId: document.id,
+    }),
+  ),
+);
+```
+
+## Skipping Duplicate Uploads
+
+Documents carry a SHA-256 of their plaintext content, and the list query can
+filter on it — so you can check whether identical content is already in the
+workspace before uploading it again:
+
+```typescript
+import { createHash } from "node:crypto";
+
+const bytes = await readFile("./contract.pdf");
+const hash = createHash("sha256").update(bytes).digest("hex");
+
+const existing = await client.documents.listDocuments(workspaceId, { hash, limit: 1 });
+
+const document =
+  existing.items[0] ??
+  (await client.documents.uploadDocuments(
+    workspaceId,
+    new File([bytes], "contract.pdf", { type: "application/pdf" }),
+  ))[0];
+```
+
+## Bulk Deletion
+
+`deleteDocuments` is idempotent and reports what it could not remove:
+
+```typescript
+const { deleted, skipped } = await client.documents.deleteDocuments(
+  workspaceId,
+  documents.map((document) => document.id),
+);
+
+console.log(`deleted ${deleted.length}, skipped ${skipped.length}`);
+```
+
+:::note
+An id lands in `skipped` when it is unknown, already deleted, in another
+workspace, or held by an in-progress detection that still needs the document.
+:::
+
+## Paginating Results
+
+List endpoints are cursor-based. Follow `nextCursor` until it is absent:
+
+```typescript
+let after: string | undefined;
+
+do {
+  const page = await client.documents.listDocuments(workspaceId, { after, limit: 50 });
+  for (const document of page.items) {
+    console.log(document.id, document.originalFilename, document.size);
+  }
+  after = page.nextCursor;
+} while (after);
+```
+
+:::tip
+Pass `includeCount: true` when you need the total in `page.total`. It costs an
+extra query, so it is off by default.
+:::
+
+## Creating a Policy and Pipeline
+
+A policy defines what counts as sensitive; a pipeline defines how documents are
+processed. Inspect the deployment's capabilities to see what is available:
+
+```typescript
+// `LabelCatalog` is a map of label id to its definition.
+const labels = await client.capabilities.listLabels();
+const recognizers = await client.capabilities.listRecognizers();
+
+console.log(Object.keys(labels).length, recognizers.ner.length, recognizers.llm.length);
+
+// Seed a policy from a built-in template. A PolicyTemplate is an
+// internally-tagged object under `kind`, with options on some variants.
+const policy = await client.policies.createPolicy(workspaceId, {
+  source: "template",
+  template: { kind: "hipaa_deidentification" },
+  displayName: "Contracts",
+});
+
+const pipeline = await client.pipelines.createPipeline(workspaceId, {
+  displayName: "Contract review",
+  status: "enabled",
+  // definition: { ... } — see PipelineDefinition
+});
+```
+
+:::tip
+Refer to the [API Reference](/api-reference/introduction) for the exact
+`CreateWorkspacePolicy` and `CreateWorkspacePipeline` shapes — they are
+generated from the OpenAPI specification and stay in sync with the server.
+:::
+
+## Exporting an Audit Trail
+
+A detection's audit downloads as a file, `csv` by default or `json` on request:
+
+```typescript
+const csv = await client.detections.downloadAudit(workspaceId, detection.id);
+await writeFile("./audit.zip", Buffer.from(await csv.arrayBuffer()));
+
+const json = await client.detections.downloadAudit(workspaceId, detection.id, {
+  format: "json",
+});
+await writeFile("./audit.json", Buffer.from(await json.arrayBuffer()));
+```
+
+:::note
+The `csv` export is a zip of `entities.csv`, `provenance.csv`, and
+`reviews.csv`. The `json` export is a single pretty-printed file.
+:::
+
+The workspace activity log exports the same way:
+
+```typescript
+const activity = await client.activities.exportActivities(workspaceId, {
+  from: "2026-01-01",
+  to: "2026-01-31",
+  format: "csv",
+});
+```
+
+## Running a Human Review
+
+Open a review on a document, assign a reviewer, discuss, then verify it:
+
+```typescript
+const review = await client.reviews.createForDocument(workspaceId, document.id, {
+  displayName: "Q1 contract review",
+});
+
+await client.reviews.assignReviewer(workspaceId, review.id, accountId);
+
+// Tie the analysis and its redaction to the thread for context.
+await client.reviews.linkDetection(workspaceId, review.id, detection.id);
+await client.reviews.linkRedaction(workspaceId, review.id, redaction.id);
+
+await client.reviews.addComment(workspaceId, review.id, {
+  body: "Two false positives on page 3 — suppressed before redacting.",
+});
+
+const timeline = await client.reviews.getTimeline(workspaceId, review.id);
+for (const entry of timeline.items) console.log(entry);
+
+const resolved = await client.reviews.verifyReview(workspaceId, review.id);
+console.log(resolved.reviewStatus); // "resolved"
+```
+
+:::tip
+`assignReviewer`, `linkDetection`, and `linkRedaction` are idempotent, so they
+are safe to repeat. Use `reopenReview` to move a resolved review back into
+review.
+:::
+
+Find work assigned to an account with the list query:
+
+```typescript
+const mine = await client.reviews.listReviews(workspaceId, {
+  assignee: accountId,
+  reviewStatus: "needs_review",
+});
+```
+
+## Workspace Analytics
+
+```typescript
+const analytics = await client.analytics.getAnalytics(workspaceId);
+console.log(analytics.storage, analytics.detections, analytics.usage);
+
+const series = await client.analytics.getDetectionTimeSeries(workspaceId, {
+  from: "2026-01-01",
+  to: "2026-01-31",
+});
+```
+
+## Receiving Webhooks
+
+Create a webhook, store its secret, and verify each delivery:
+
+```typescript
+const webhook = await client.webhooks.createWebhook(workspaceId, {
+  displayName: "Detection notifier",
+  description: "Posts to our internal queue when a detection settles",
+  url: "https://example.com/hooks/nvisy",
+  events: ["pipeline.detection.completed", "pipeline.detection.failed"],
+});
+
+// `webhook.secret` is returned only once — store it in a secret manager now.
+await secrets.store("NVISY_WEBHOOK_SECRET", webhook.secret);
+```
+
+On the receiving side, verify the signature before trusting the payload:
+
+```typescript
+import { constructEventFromRequest, WebhookSignatureError } from "@nvisy/sdk/webhooks";
+
+export async function POST(request: Request) {
+  try {
+    const delivery = await constructEventFromRequest(request, {
+      secret: process.env.NVISY_WEBHOOK_SECRET!,
+    });
+
+    switch (delivery.event) {
+      case "pipeline.detection.completed":
+        // Narrow `delivery.payload` by event and handle it.
+        break;
+      case "pipeline.detection.failed":
+        break;
+    }
+
+    return new Response(null, { status: 204 });
+  } catch (error) {
+    if (error instanceof WebhookSignatureError) {
+      return new Response(null, { status: 400 });
+    }
+    throw error;
+  }
+}
+```
+
+:::caution
+`constructEventFromRequest` reads the raw body for you. If you verify
+manually with `constructEvent`, pass the raw bytes — a re-serialized JSON body
+will not match the signature.
+:::
+
+## Error Handling
+
+:::caution
+Wrap only reads in an automatic retry. A `POST` that uploads a document or
+creates a redaction may have already succeeded when the response failed, so
+retrying it blindly duplicates work.
+:::
+
+```typescript
+import { NvisyApiError } from "@nvisy/sdk";
+
+async function withRetry<T>(operation: () => Promise<T>, attempts = 3): Promise<T> {
+  for (let attempt = 1; ; attempt++) {
+    try {
+      return await operation();
+    } catch (error) {
+      if (
+        attempt >= attempts ||
+        !(error instanceof NvisyApiError) ||
+        !error.isRetryable()
+      ) {
+        throw error;
+      }
+      await new Promise((resolve) => setTimeout(resolve, 2 ** attempt * 250));
+    }
+  }
+}
+
+try {
+  const page = await withRetry(() => client.documents.listDocuments(workspaceId));
+  console.log(page.items.length);
+} catch (error) {
+  if (error instanceof NvisyApiError) {
+    console.error(`[${error.statusCode}] ${error.name}: ${error.message}`);
+  }
+}
+```
+
+Retrying a write is different: re-read first and check whether the earlier
+attempt landed. Redactions are repeatable, so a blind retry mints a second
+redaction rather than failing.
+
+:::caution
+This resumes **one** uncertain `createRedaction` call. It returns the
+detection's most recent redaction without checking which edits produced it,
+so do not use it when you intend to create an additional redaction with
+different edits — it would return the earlier one instead.
+:::
+
+```typescript
+async function ensureRedaction(workspaceId: string, detectionId: string) {
+  const existing = await client.detections.listRedactions(workspaceId, detectionId, {
+    limit: 1,
+  });
+  return (
+    existing.items[0] ??
+    (await client.detections.createRedaction(workspaceId, detectionId, {}))
+  );
+}
+```
+
+## Managing API Tokens
+
+```typescript
+const created = await client.apiTokens.createApiToken({
+  displayName: "ci-pipeline",
+  expiresIn: "in90Days",
+});
+
+// `created.token` is returned only once. Write it straight into a secret
+// manager or an environment variable — never log or print it.
+await secrets.store("NVISY_API_TOKEN", created.token);
+
+await client.apiTokens.revokeApiToken(created.id);
+```
+
+## Escaping to the Raw Client
+
+`client.api` is the underlying typed `openapi-fetch` client, for anything the
+service classes do not wrap — extra headers on a single call, for instance:
+
+```typescript
+const { data, error } = await client.api.POST(
+  "/workspaces/{workspaceId}/pipelines/{pipelineId}/detections",
+  {
+    params: { path: { workspaceId, pipelineId } },
+    body: { documentId: document.id },
+    headers: { "Idempotency-Key": crypto.randomUUID() },
+  },
+);
+```
+
+:::note
+Repeating a detection request with the same `Idempotency-Key` returns the
+existing detection rather than starting a second one. Generate one key per
+logical detection and reuse it across every retry of that detection —
+generating a fresh key inside the retry loop defeats the purpose.
+:::

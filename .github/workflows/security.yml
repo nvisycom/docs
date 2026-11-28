@@ -1,0 +1,71 @@
+name: Security
+
+on:
+  push:
+    branches:
+      - "main"
+    paths:
+      - "src/**"
+      - "public/**"
+      - "package.json"
+      - ".node-version"
+      - "package-lock.json"
+      - ".github/workflows/security.yml"
+  pull_request:
+    paths:
+      - "src/**"
+      - "public/**"
+      - "package.json"
+      - ".node-version"
+      - "package-lock.json"
+      - ".github/workflows/security.yml"
+  schedule:
+    - cron: "0 0 * * 0"
+  workflow_dispatch:
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  audit:
+    name: Audit
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v7
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v7
+        with:
+          node-version-file: ".node-version"
+          cache: npm
+
+      - name: Run security audit
+        # Production dependencies only: the build toolchain is never served,
+        # so an advisory in it is not reachable by a visitor.
+        run: npm audit --audit-level=moderate --omit=dev
+
+      - name: Check for outdated dependencies
+        run: npm outdated || true
+
+  license:
+    name: License Check
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v7
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v7
+        with:
+          node-version-file: ".node-version"
+          cache: npm
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Check licenses
+        run: npx license-checker --summary

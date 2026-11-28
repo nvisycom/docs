@@ -1,0 +1,45 @@
+---
+/** A collapsible section, built on a native <details> so it works without JavaScript. */
+export interface Props {
+	title: string;
+}
+
+const { title } = Astro.props;
+---
+
+<details class="nv-accordion">
+	<summary>{title}</summary>
+	<div class="nv-accordion-body"><slot /></div>
+</details>
+
+<style>
+	/*
+	 * Starlight already styles <details> in page content and draws a rotating
+	 * chevron before each <summary>; this keeps that marker and recasts the
+	 * rest as a bordered panel.
+	 */
+	.nv-accordion {
+		border: 1px solid var(--sl-color-hairline);
+		border-radius: 0.75rem;
+		margin-block: 0.75rem;
+		padding: 0;
+	}
+	.nv-accordion summary {
+		margin: 0;
+		padding: 0.875rem 1.25rem;
+		font-weight: 500;
+		border-radius: inherit;
+	}
+	.nv-accordion[open] summary {
+		margin-bottom: 0;
+	}
+	.nv-accordion summary:hover {
+		background-color: var(--sl-color-gray-7);
+	}
+	.nv-accordion-body {
+		padding: 0 1.25rem 1rem 2.5rem;
+	}
+	.nv-accordion-body > :global(:first-child) {
+		margin-top: 0;
+	}
+</style>

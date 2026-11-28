@@ -1,0 +1,66 @@
+---
+import { Icon } from "@astrojs/starlight/components";
+
+/**
+ * Copies the page's source as Markdown, for pasting into an AI assistant or
+ * an issue. MDX import lines are dropped; generated pages (the endpoint
+ * reference) have no source and get no button.
+ */
+const { entry } = Astro.locals.starlightRoute;
+const body = entry.body?.replace(/^import .*\n/gm, "").trim();
+const markdown = body ? `# ${entry.data.title}\n\n${body}\n` : undefined;
+---
+
+{
+	markdown && (
+		<nv-copy-page data-markdown={markdown}>
+			<button type="button" class="nv-copy">
+				<Icon name="document" size="0.95rem" />
+				<span data-label>Copy page</span>
+			</button>
+		</nv-copy-page>
+	)
+}
+
+<script>
+	class CopyPage extends HTMLElement {
+		connectedCallback() {
+			const button = this.querySelector("button");
+			const label = this.querySelector("[data-label]");
+			if (!button || !label) return;
+			button.addEventListener("click", async () => {
+				try {
+					await navigator.clipboard.writeText(this.dataset["markdown"] ?? "");
+					label.textContent = "Copied";
+				} catch {
+					label.textContent = "Copy failed";
+				}
+				setTimeout(() => {
+					label.textContent = "Copy page";
+				}, 1500);
+			});
+		}
+	}
+	customElements.define("nv-copy-page", CopyPage);
+</script>
+
+<style>
+	.nv-copy {
+		display: inline-flex;
+		align-items: center;
+		gap: 0.375rem;
+		padding: 0.3125rem 0.75rem;
+		border: 1px solid var(--sl-color-hairline);
+		border-radius: 999px;
+		background: transparent;
+		color: var(--sl-color-gray-2);
+		font: inherit;
+		font-size: var(--sl-text-sm);
+		cursor: pointer;
+		white-space: nowrap;
+	}
+	.nv-copy:hover {
+		color: var(--sl-color-white);
+		border-color: var(--sl-color-gray-5);
+	}
+</style>

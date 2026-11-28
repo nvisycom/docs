@@ -1,0 +1,23 @@
+---
+/** Joins consecutive accordions into one bordered list. */
+---
+
+<div class="nv-accordion-group">
+	<slot />
+</div>
+
+<style>
+	.nv-accordion-group {
+		border: 1px solid var(--sl-color-hairline);
+		border-radius: 0.75rem;
+		overflow: hidden;
+	}
+	.nv-accordion-group > :global(details) {
+		border: none;
+		border-radius: 0;
+		margin: 0;
+	}
+	.nv-accordion-group > :global(details + details) {
+		border-top: 1px solid var(--sl-color-hairline);
+	}
+</style>

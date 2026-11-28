@@ -1,0 +1,14 @@
+---
+import Field from "./Field.astro";
+
+/** A request parameter, named by its `path` within the request. */
+export interface Props {
+	path: string;
+	type?: string;
+	required?: boolean;
+}
+
+const { path, type, required } = Astro.props;
+---
+
+<Field name={path} type={type} required={required}><slot /></Field>

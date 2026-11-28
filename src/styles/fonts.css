@@ -1,0 +1,38 @@
+/*
+ * The faces nvisy.com sets: Inter for text, Geist for headings, Geist Mono
+ * for inline code and JetBrains Mono for code blocks. Latin subsets only,
+ * served from public/fonts. Copied from the portal repo
+ * (src/assets/styles/fonts.css).
+ */
+
+@font-face {
+	font-family: "Inter";
+	src: url("/fonts/inter-latin.woff2") format("woff2");
+	font-weight: 100 900;
+	font-style: normal;
+	font-display: swap;
+}
+
+@font-face {
+	font-family: "Geist";
+	src: url("/fonts/geist-latin.woff2") format("woff2");
+	font-weight: 100 900;
+	font-style: normal;
+	font-display: swap;
+}
+
+@font-face {
+	font-family: "JetBrains";
+	src: url("/fonts/jetbrains-mono-latin.woff2") format("woff2");
+	font-weight: 200 800;
+	font-style: normal;
+	font-display: swap;
+}
+
+@font-face {
+	font-family: "Geist Mono";
+	src: url("/fonts/geist-mono-latin.woff2") format("woff2");
+	font-weight: 100 900;
+	font-style: normal;
+	font-display: swap;
+}

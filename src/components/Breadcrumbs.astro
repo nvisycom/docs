@@ -1,0 +1,61 @@
+---
+/**
+ * Where the current page sits: the sidebar groups that lead to it, then its
+ * title, e.g. "Features / Redaction Workflow". Read from the sidebar, so it
+ * follows the topic the page belongs to.
+ */
+const { sidebar, entry } = Astro.locals.starlightRoute;
+
+type Item = (typeof sidebar)[number];
+
+function trailTo(items: Item[], trail: string[]): string[] | undefined {
+	for (const item of items) {
+		if (item.type === "link" && item.isCurrent) return trail;
+		if (item.type === "group") {
+			const found = trailTo(item.entries, [...trail, item.label]);
+			if (found) return found;
+		}
+	}
+	return undefined;
+}
+
+const title = entry.data.title;
+const trail = (trailTo(sidebar, []) ?? []).filter((label) => label !== title);
+---
+
+<nav class="nv-crumbs" aria-label="Breadcrumbs">
+	<ol>
+		{trail.map((label) => <li>{label}</li>)}
+		<li aria-current="page">{title}</li>
+	</ol>
+</nav>
+
+<style>
+	.nv-crumbs {
+		min-width: 0;
+	}
+	ol {
+		display: flex;
+		align-items: center;
+		gap: 0.5rem;
+		margin: 0;
+		padding: 0;
+		list-style: none;
+		font-size: var(--sl-text-sm);
+		white-space: nowrap;
+	}
+	li {
+		color: var(--sl-color-gray-3);
+		overflow: hidden;
+		text-overflow: ellipsis;
+	}
+	li + li::before {
+		content: "/";
+		margin-inline-end: 0.5rem;
+		color: var(--sl-color-gray-4);
+	}
+	li[aria-current="page"] {
+		color: var(--sl-color-white);
+		font-weight: 500;
+	}
+</style>

@@ -1,0 +1,56 @@
+---
+/** One documented field: its name, type and required flag, then a description. */
+export interface Props {
+	name: string;
+	type?: string | undefined;
+	required?: boolean | undefined;
+}
+
+const { name, type, required = false } = Astro.props;
+---
+
+<div class="nv-field">
+	<div class="nv-field-head not-content">
+		<code class="nv-field-name">{name}</code>
+		{type && <span class="nv-field-type">{type}</span>}
+		{required && <span class="nv-field-required">required</span>}
+	</div>
+	<div class="nv-field-body"><slot /></div>
+</div>
+
+<style>
+	.nv-field {
+		padding-block: 0.875rem;
+		border-bottom: 1px solid var(--sl-color-hairline);
+	}
+	.nv-field-head {
+		display: flex;
+		flex-wrap: wrap;
+		align-items: baseline;
+		gap: 0.5rem;
+		font-size: var(--sl-text-sm);
+	}
+	.nv-field-name {
+		color: var(--sl-color-white);
+		font-family: var(--sl-font-mono);
+		font-weight: 600;
+	}
+	.nv-field-type {
+		color: var(--sl-color-gray-3);
+		font-family: var(--sl-font-mono);
+	}
+	.nv-field-required {
+		color: var(--sl-color-orange);
+		font-size: var(--sl-text-2xs);
+		font-weight: 500;
+		text-transform: uppercase;
+		letter-spacing: 0.04em;
+	}
+	.nv-field-body {
+		margin-top: 0.25rem;
+		font-size: var(--sl-text-sm);
+	}
+	.nv-field-body :global(> :first-child) {
+		margin-top: 0;
+	}
+</style>
