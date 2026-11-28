@@ -341,7 +341,7 @@ const webhook = await client.webhooks.createWebhook(workspaceId, {
   displayName: "Detection notifier",
   description: "Posts to our internal queue when a detection settles",
   url: "https://example.com/hooks/nvisy",
-  events: ["pipeline.detection.completed", "pipeline.detection.failed"],
+  events: ["detection.completed", "detection.failed"],
 });
 
 // `webhook.secret` is returned only once — store it in a secret manager now.
@@ -360,10 +360,10 @@ export async function POST(request: Request) {
     });
 
     switch (delivery.event) {
-      case "pipeline.detection.completed":
+      case "detection.completed":
         // Narrow `delivery.payload` by event and handle it.
         break;
-      case "pipeline.detection.failed":
+      case "detection.failed":
         break;
     }
 

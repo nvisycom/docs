@@ -156,14 +156,14 @@ GET /workspaces/{workspaceId}/activities/export
 | `payload` | Typed payload, tagged by `type` with its params under `data` |
 
 Activity types are namespaced by subject — `document.created`,
-`pipeline.detection.completed`, `pipeline.redaction.created`,
-`connection.sync.failed`, `provider.updated`, `review.verified`, and so on.
+`detection.completed`, `redaction.created`,
+`connection.sync.failed`, `provider.updated`, `review.approved`, and so on.
 Filter by `type` (repeat the parameter for several), by `actor`, and by a
 `from` / `to` date window.
 
 ```typescript
 const page = await client.activities.listActivities(workspaceId, {
-  type: ["document.created", "pipeline.detection.failed"],
+  type: ["document.created", "detection.failed"],
   limit: 50,
 });
 ```

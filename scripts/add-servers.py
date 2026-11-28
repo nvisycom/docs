@@ -19,6 +19,8 @@ if not spec.get("servers"):
     # Keep the conventional key order: servers right after info.
     ordered = {}
     for key, value in spec.items():
+        if key == "servers":
+            continue  # an empty list; replaced below
         ordered[key] = value
         if key == "info":
             ordered["servers"] = DEFAULT_SERVERS

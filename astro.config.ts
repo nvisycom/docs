@@ -188,7 +188,10 @@ export default defineConfig({
 					description:
 						"Nvisy is an open-source multimodal redaction platform that detects and removes sensitive information across documents, images, and audio.",
 				}),
-				starlightLinksValidator({ errorOnLocalLinks: false }),
+				starlightLinksValidator({
+					errorOnLocalLinks: false,
+					components: [["Card", "href"]],
+				}),
 			],
 		}),
 	],

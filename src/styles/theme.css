@@ -256,9 +256,10 @@ h1#_top {
 	font-weight: 500;
 }
 
-/* Top-level groups are static section labels: small, muted, no caret. */
+/* Top-level groups are static section labels: small, muted, no caret. The
+   Sidebar override keeps them open and out of the tab order. */
 .sidebar-content .top-level > li > details > summary {
-	pointer-events: none;
+	cursor: default;
 	padding: 0 0.5rem 0.375rem;
 }
 .sidebar-content .top-level > li > details > summary .caret {

@@ -3,11 +3,30 @@ import { Icon } from "@astrojs/starlight/components";
 
 /**
  * Copies the page's source as Markdown, for pasting into an AI assistant or
- * an issue. MDX import lines are dropped; generated pages (the endpoint
- * reference) have no source and get no button.
+ * an issue. MDX import lines are dropped, but not ones inside fenced code
+ * examples; generated pages (the endpoint reference) have no source and get
+ * no button.
  */
 const { entry } = Astro.locals.starlightRoute;
-const body = entry.body?.replace(/^import .*\n/gm, "").trim();
+
+function stripMdxImports(source: string): string {
+	let fence: string | undefined;
+	return source
+		.split("\n")
+		.filter((line) => {
+			const marker = line.match(/^\s*(`{3,}|~{3,})/)?.[1];
+			if (marker) {
+				if (!fence) fence = marker;
+				else if (marker[0] === fence[0] && marker.length >= fence.length)
+					fence = undefined;
+				return true;
+			}
+			return fence !== undefined || !/^import\s/.test(line);
+		})
+		.join("\n");
+}
+
+const body = entry.body ? stripMdxImports(entry.body).trim() : undefined;
 const markdown = body ? `# ${entry.data.title}\n\n${body}\n` : undefined;
 ---
 

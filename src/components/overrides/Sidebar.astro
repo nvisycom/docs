@@ -105,3 +105,17 @@ const topicIcons = {
 		font-weight: 500;
 	}
 </style>
+
+<script>
+	// Top-level groups are static section labels, not toggles: take their
+	// summaries out of the tab order and stop clicks from collapsing them, so
+	// no input can hide a group's links.
+	for (const summary of document.querySelectorAll<HTMLElement>(
+		".sidebar-content .top-level > li > details > summary",
+	)) {
+		summary.tabIndex = -1;
+		summary.addEventListener("click", (event) => event.preventDefault());
+		const details = summary.parentElement;
+		if (details instanceof HTMLDetailsElement) details.open = true;
+	}
+</script>
