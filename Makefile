@@ -38,6 +38,8 @@ check:
 	@npm run --silent openapi:check -- $(OPENAPI_SPEC)
 	$(call print-make, "Building and checking internal links...")
 	@npm run build
+	$(call print-make, "Checking links into the API reference...")
+	@npm run --silent links:check
 
 # Fetch the OpenAPI spec, pretty-print it (adding the api.nvisy.com server
 # when the spec names none), and validate the result.

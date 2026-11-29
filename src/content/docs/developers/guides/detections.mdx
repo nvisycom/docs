@@ -1,0 +1,180 @@
+---
+title: Detections and live updates
+description: Start detections and follow their status.
+---
+
+import { Aside, TabItem, Tabs } from "@astrojs/starlight/components";
+
+A detection is one analysis of one document. It finds sensitive information
+and records it as findings, which you can review, edit, and redact as many
+times as you like. Starting a detection needs the Editor role or higher.
+
+## Start a detection
+
+`POST /workspaces/{workspaceId}/detections` takes the document and what to
+look for. There are two ways to say what to look for.
+
+<Tabs>
+  <TabItem label="By labels">
+
+    Name built-in labels directly. Everything found is removed.
+
+    ```json
+    {
+      "documentId": "0199a6f2-…",
+      "source": "labels",
+      "labels": ["person_name", "email_address", "phone_number"]
+    }
+    ```
+
+    The server turns the list into a read-only *derived* policy, and reuses it
+    the next time you send the same labels. `GET /capabilities/labels` lists
+    every label with its category and tags.
+
+  </TabItem>
+  <TabItem label="By policies">
+
+    Run one or more of the workspace's policies (1 to 128), which decide both
+    what to find and how to redact each kind of information:
+
+    ```json
+    {
+      "documentId": "0199a6f2-…",
+      "source": "policies",
+      "policyIds": ["0199a6f3-…"]
+    }
+    ```
+
+    See [Policies](/developers/guides/policies/) to create them.
+
+  </TabItem>
+</Tabs>
+
+The response is `202 Accepted` with the detection in the `pending` state. The
+analysis runs in the background.
+
+### Describe the document
+
+`scope` tells the recognizers what you know about the document. Everything in
+it is optional.
+
+```json
+{
+  "documentId": "0199a6f2-…",
+  "source": "labels",
+  "labels": ["person_name", "national_insurance_number"],
+  "scope": {
+    "languages": ["en-GB"],
+    "countries": ["GB"],
+    "metadata": { "tags": ["medical"], "purpose": "gdpr_erasure_request", "audience": ["auditor"] }
+  }
+}
+```
+
+- `languages`: BCP 47 tags. When you set them, language detection is
+  skipped.
+- `countries`: jurisdictions, for policy rules that vary by country.
+- `metadata`: document tags, the purpose of the request, and who the output
+  is for. Policies can match on these.
+
+### Keep the results longer
+
+The workspace's retention settings decide how long a detection's outputs are
+kept. Override them for one detection with `retentionOverride`:
+
+```json
+{
+  "documentId": "0199a6f2-…",
+  "source": "labels",
+  "labels": ["person_name"],
+  "retentionOverride": {
+    "auditLogs": { "mode": "persistent", "days": 30 },
+    "redactedDocuments": { "mode": "persistent", "days": 30 }
+  }
+}
+```
+
+Each of `auditLogs` (the findings), `intermediates` (extracted text,
+recognized text from images, transcripts), and `redactedDocuments` takes
+either `{ "mode": "ephemeral" }`, which keeps data for 24 hours, or
+`{ "mode": "persistent", "days": n }` with `n` from 1 to 365. Uploaded
+originals always follow the workspace setting.
+
+<Aside type="caution">
+  Once a detection's findings expire, you can no longer read, edit, or redact
+  it. Requests for it then return `404`.
+</Aside>
+
+## Status
+
+A detection moves through these states:
+
+| Status      | Meaning                                                    |
+| ----------- | ---------------------------------------------------------- |
+| `pending`   | Queued; no worker has picked it up yet.                    |
+| `executing` | Being analyzed.                                            |
+| `complete`  | Done. You can read the findings and redact.                |
+| `failed`    | Analysis failed. The detection's `error` field says why.   |
+
+`complete` and `failed` are final. Redacting doesn't change the status.
+
+### Follow status live
+
+`GET /workspaces/{workspaceId}/detections/{detectionId}/events` is a
+Server-Sent Events stream. It sends the current status straight away, then
+every change, and closes once the detection is `complete` or `failed`. Each
+event is named `status`:
+
+```text
+event: status
+data: {"detectionId":"detection_0199a6f4-…","status":"executing"}
+```
+
+```bash
+curl -N "$NVISY_API/workspaces/$WORKSPACE_ID/detections/$DETECTION_ID/events" \
+  -H "Authorization: Bearer $NVISY_API_TOKEN"
+```
+
+<Aside>
+  The browser's built-in `EventSource` can't send an `Authorization` header.
+  Read the stream with `fetch` instead, or use the session cookie from a
+  signed-in browser. The [TypeScript SDK](/developers/sdks/typescript/) does
+  this for you with `detections.streamEvents()`.
+</Aside>
+
+If you can't hold a connection open, read the detection every few seconds
+instead, or subscribe to the `detection.completed` and `detection.failed`
+[webhook events](/developers/guides/webhooks/).
+
+## Read the results
+
+Once a detection is `complete`:
+
+- `GET …/detections/{detectionId}/analysis` returns the findings. Each part
+  of the document (the file itself, or media embedded in it) is an entry in
+  `report.parts`, with its `modality` and `entities`. Every entity has an
+  `id`, a `label`, a `location`, a `confidence`, and an `audit` trail of how
+  it was found. Before the detection is complete, this returns `409`.
+- `GET …/detections/{detectionId}/intermediates` returns what was extracted
+  from the document along the way: recognized text from an image, or the
+  transcript of an audio file. It returns `404` when the analysis didn't need
+  any.
+- `GET …/detections/{detectionId}/audit?format=csv` downloads the findings as
+  a zip of `entities.csv`, `provenance.csv`, and `reviews.csv`. Use
+  `format=json` for a single JSON file.
+
+## List detections
+
+`GET /workspaces/{workspaceId}/detections` lists detections, newest first.
+Filter with `status`, `documentId`, `policyId`, `triggeredBy` (an account
+ID), or `search` (the input filename).
+
+`GET /workspaces/{workspaceId}/detections/trees` takes the same filters and
+returns each detection with its input document and every redacted output it
+has produced.
+
+## Retry safely
+
+Send an `Idempotency-Key` header so that retrying a request after a timeout
+doesn't start a second detection. See
+[Retrying safely](/developers/guides/idempotency/).

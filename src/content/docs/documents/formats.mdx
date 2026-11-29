@@ -1,0 +1,25 @@
+---
+title: Supported formats
+description: File types Nvisy can detect and redact.
+---
+
+| Kind | Extensions |
+| --- | --- |
+| Text | `.txt`, `.log`, `.json`, `.xml`, `.html`, `.htm` |
+| Documents | `.pdf`, `.docx`, `.pptx` |
+| Spreadsheets | `.csv`, `.xlsx` |
+| Images | `.jpg`, `.jpeg`, `.png`, `.tif`, `.tiff` |
+| Audio | `.mp3`, `.wav` |
+
+A redacted copy has the same format and file name as the original.
+
+## How each kind is handled
+
+- **Text and documents**: Nvisy reads the text, including text in scanned pages and embedded images when [OCR](/workspaces/settings/#text-recognition-ocr) is on.
+- **Spreadsheets**: Nvisy checks each cell, and a policy can drop whole rows or columns.
+- **Images**: Nvisy reads text in the image and can blur, pixelate or cover what it finds.
+- **Audio**: Nvisy transcribes speech, finds sensitive information in the transcript, and silences or beeps over it.
+
+## Previews in Studio
+
+Studio previews PDFs, Word documents, images, audio, CSV files and plain text, JSON, XML and log files. HTML, PowerPoint, Excel and TIFF files can be detected and redacted, but Studio doesn't preview them, so you check their findings in the list only.

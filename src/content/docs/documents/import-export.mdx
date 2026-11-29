@@ -1,0 +1,25 @@
+---
+title: Import and export
+description: Move files between Nvisy and your cloud storage.
+---
+
+Import and export use connections to cloud drives and storage buckets. An Admin sets these up first; see [Integrations](/more/integrations/). Running an import or export needs the Editor role or higher.
+
+## Import files from a cloud drive
+
+1. In **Documents**, choose **Import**.
+2. Pick a OneDrive or Dropbox connection. Its file picker opens.
+3. Pick the files to bring in.
+
+Imported files become documents in the workspace, like uploads.
+
+## Export files to a cloud drive
+
+1. In **Documents**, select the files and choose **Export**.
+2. Pick a cloud drive connection and confirm.
+
+The files are written to the drive as new files. Nvisy warns you if any of them haven't been redacted, because their original contents would leave the workspace.
+
+## Sync a storage bucket
+
+Amazon S3, Azure Blob Storage and Google Cloud Storage connections sync on their own instead: each one either imports new files from the bucket or exports redacted files to it, on a schedule or when you choose **Sync now**. See [Integrations](/more/integrations/#storage-buckets).

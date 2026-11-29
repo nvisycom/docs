@@ -1,0 +1,123 @@
+---
+title: Reviews
+description: Drive the review and approval flow from code.
+---
+
+import { Aside } from "@astrojs/starlight/components";
+
+A review is a sign-off on a document's redaction: someone opens it, assigned
+reviewers discuss it, and it's approved once enough of them agree. Reviews
+are optional. Nvisy doesn't stop you redacting or downloading without one, so
+if your process requires sign-off, check the review's status before you use
+the output.
+
+## Lifecycle
+
+| Status               | Meaning                                                            |
+| -------------------- | ------------------------------------------------------------------ |
+| `draft`              | Opened, not yet sent for review.                                   |
+| `in_review`          | Waiting for reviewers.                                             |
+| `changes_requested`  | A reviewer asked for changes. Any approvals were cleared.          |
+| `partially_approved` | Some approvals are in, but fewer than the workspace requires.      |
+| `approved`           | Enough reviewers approved.                                         |
+
+All paths below are under `/workspaces/{workspaceId}`.
+
+| Action                         | Request                                       | Moves it to                                   |
+| ------------------------------ | --------------------------------------------- | --------------------------------------------- |
+| Open                           | `POST /documents/{documentId}/reviews`        | `draft`                                       |
+| Submit, or resubmit after changes | `POST /reviews/{reviewId}/submit`          | `in_review`                                   |
+| Request changes                | `POST /reviews/{reviewId}/request-changes`    | `changes_requested`                           |
+| Approve                        | `POST /reviews/{reviewId}/approve`            | `partially_approved` or `approved`            |
+| Reopen an approved review      | `POST /reviews/{reviewId}/reopen`             | `in_review`                                   |
+
+An action in the wrong state returns `409`.
+
+## Open a review
+
+```bash
+curl "$NVISY_API/workspaces/$WORKSPACE_ID/documents/$DOCUMENT_ID/reviews" \
+  -H "Authorization: Bearer $NVISY_API_TOKEN" \
+  -H "Content-Type: application/json" \
+  -d '{"displayName": "Release to auditor", "detectionId": "'"$DETECTION_ID"'"}'
+```
+
+`detectionId` is optional; leave it out to open a draft before you've run a
+detection. A document can have any number of reviews.
+
+To point a review at a newer detection, for example after you've run it again,
+call `POST /reviews/{reviewId}/detections/{detectionId}`. If the review had
+approvals, they're cleared and it goes back to `in_review`.
+
+## Assign reviewers
+
+```bash
+curl -X POST "$NVISY_API/workspaces/$WORKSPACE_ID/reviews/$REVIEW_ID/assignees/$ACCOUNT_ID" \
+  -H "Authorization: Bearer $NVISY_API_TOKEN"
+```
+
+`DELETE` on the same path unassigns. Assigning doesn't change the status, and
+assigning someone twice is harmless.
+
+## Approve
+
+Only assigned reviewers can approve. Name the redaction you're approving, so
+the review records which output was signed off:
+
+```bash
+curl "$NVISY_API/workspaces/$WORKSPACE_ID/reviews/$REVIEW_ID/approve" \
+  -H "Authorization: Bearer $NVISY_API_TOKEN" \
+  -H "Content-Type: application/json" \
+  -d '{"redactionId": "'"$REDACTION_ID"'"}'
+```
+
+The redaction must come from the review's detection. You can also send `{}`
+to approve without naming one; the review then has no recorded output.
+
+Two workspace settings, under `settings.review`, decide when a review is
+approved:
+
+- `minApprovals` (default 1): how many different reviewers must approve.
+  With 2 or more, a review is `partially_approved` in between.
+- `authorCanApprove` (default `true`): set it to `false` to stop the person
+  who opened a review from approving it. They then get `403`.
+
+## Comment
+
+```bash
+curl "$NVISY_API/workspaces/$WORKSPACE_ID/reviews/$REVIEW_ID/comments" \
+  -H "Authorization: Bearer $NVISY_API_TOKEN" \
+  -H "Content-Type: application/json" \
+  -d '{"body": "@sam can you check page 3?"}'
+```
+
+Comments are 1 to 10,000 characters. An `@username` notifies that member.
+`@assistant` asks the workspace's AI provider to reply, if the workspace has
+one set up. Only a comment's author can edit or delete it, and an approved
+review takes no new comments.
+
+## Find reviews
+
+- `GET /reviews` is the review queue. Filter by `reviewStatus`, `assignee`,
+  `author`, or `documentId`.
+- `GET /documents/{documentId}/reviews` lists one document's reviews.
+- `GET /reviews/{reviewId}/timeline` returns comments and status changes
+  together, oldest first.
+
+## Roles
+
+| Role         | Can                                                               |
+| ------------ | ----------------------------------------------------------------- |
+| Reviewer     | Open, submit, comment, request changes, and approve when assigned. |
+| Editor       | All of that, plus assign reviewers, rename, and delete reviews.   |
+
+<Aside>
+  Reviewers can download redacted documents but never the originals.
+</Aside>
+
+## Webhook events
+
+Subscribe to `review.opened`, `review.submitted`, `review.changes_requested`,
+`review.approved`, `review.reopened`, `review.assigned`, `review.unassigned`,
+and `review.renamed` to react to reviews. See
+[Webhooks](/developers/guides/webhooks/).

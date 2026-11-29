@@ -1,0 +1,124 @@
+---
+title: Python SDK
+description: Install and use the Python SDK.
+---
+
+import { Aside } from "@astrojs/starlight/components";
+
+`nvisy-sdk` is an async Python client for the REST API, with typed Pydantic
+models. It needs Python 3.11 or later.
+
+<Aside type="caution">
+  The Python SDK is early. Version 0.2.0 predates the current API, it isn't on
+  PyPI yet, and its detection methods don't work with the current API. Read
+  [Coverage](#coverage) before you rely on it.
+</Aside>
+
+## Install
+
+Install it from GitHub:
+
+```bash
+pip install "git+https://github.com/nvisycom/sdk-py"
+```
+
+## Configure
+
+```python
+from nvisy import Nvisy
+
+async with Nvisy(api_token="…") as client:
+    workspaces = await client.workspaces.list_workspaces()
+```
+
+`Nvisy.from_environment()` reads `NVISY_API_TOKEN`, `NVISY_BASE_URL`, and
+`NVISY_USER_AGENT` instead. Other options are `base_url` (default
+`https://api.nvisy.com`), `user_agent`, `headers`, and `with_logging`.
+
+## Example
+
+Upload a file, start a detection, and download the redacted copy once it's
+done. The detection calls go through `client.http`, the underlying `httpx`
+client, because the SDK's detection methods are out of date.
+
+```python
+import asyncio
+from nvisy import Nvisy
+from nvisy.datatypes import RedactWorkspaceDetection
+
+async def main() -> None:
+    async with Nvisy.from_environment() as client:
+        workspace_id = "…"
+
+        with open("note.txt", "rb") as f:
+            [document] = await client.documents.upload_documents(
+                workspace_id, ("note.txt", f.read(), "text/plain")
+            )
+
+        response = await client.http.post(
+            f"/workspaces/{workspace_id}/detections",
+            json={
+                "documentId": str(document.id),
+                "source": "labels",
+                "labels": ["person_name", "email_address"],
+            },
+        )
+        response.raise_for_status()
+        detection_id = response.json()["id"]
+
+        while True:
+            response = await client.http.get(
+                f"/workspaces/{workspace_id}/detections/{detection_id}"
+            )
+            status = response.json()["status"]
+            if status == "failed":
+                raise RuntimeError(response.json().get("error"))
+            if status == "complete":
+                break
+            await asyncio.sleep(2)
+
+        redaction = await client.detections.create_redaction(
+            workspace_id, detection_id, RedactWorkspaceDetection()
+        )
+        content = await client.documents.download_document(
+            workspace_id, str(redaction.output_document_id)
+        )
+        with open("note.redacted.txt", "wb") as f:
+            f.write(content)
+
+asyncio.run(main())
+```
+
+List methods return a paginator: `await` it for one page, or iterate it with
+`async for` to get every item.
+
+## Errors
+
+A failed request raises `NvisyApiError`, with `status_code`, `error_name`
+(the API's `name`), and `message`.
+
+## Coverage
+
+What works in 0.2.0, against the current API:
+
+- Workspaces, members, documents (upload, list, download, delete),
+  redactions, reviews, webhooks, API tokens, notifications, and listing
+  policies.
+
+What doesn't:
+
+- Detections. `create_detection` calls an endpoint that no longer exists,
+  and `get_detection` and `get_analysis` can't read the current responses.
+  Use `client.http` as in the example.
+- Creating policies, workspace analytics, and invite codes: their models
+  don't match the current API.
+- `client.pipelines` and `detections.list_pipeline_detections` are for a
+  feature that was removed from the API.
+- Editing findings (`PATCH` on a detection), the redaction `key`, the
+  `Idempotency-Key` header, and `GET /capabilities/formats` aren't covered.
+- There's no webhook signature helper. See
+  [Verify signatures](/developers/guides/webhooks/#verify-signatures) for a
+  few lines that do it.
+
+For anything else, call the API through `client.http`. See the
+[API reference](/developers/api-reference/) for every endpoint.

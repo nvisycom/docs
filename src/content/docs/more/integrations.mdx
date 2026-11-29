@@ -1,0 +1,56 @@
+---
+title: Integrations
+description: Connect cloud drives, storage buckets, and AI providers.
+---
+
+Open **Integrations**, under Automation in the sidebar. Its tabs are **Connections**, **Providers** and **Explore**. Setting up integrations needs the Admin role or higher. **Integrations**, **Policies** and **Webhooks** appear in the sidebar for Admins and Owners only.
+
+To add one, open **Explore** and choose a service. Services your Nvisy server isn't set up for show **Not configured**.
+
+## Cloud drives
+
+Google Drive, OneDrive, Dropbox and Box.
+
+1. In **Explore**, choose the drive.
+2. Enter a **Connection name**, and optionally a **Sync folder**.
+3. Choose **Continue to sign in**, sign in to the drive and approve access. You're returned to Nvisy.
+
+Then [import files](/documents/import-export/#import-files-from-a-cloud-drive) from OneDrive and Dropbox, and export redacted files to any cloud drive. OneDrive works with work and school accounts only.
+
+## Storage buckets
+
+Amazon S3 (**AWS S3**), **Azure Blob Storage** and **Google Cloud Storage**. A bucket connection syncs files in one direction:
+
+- **Import** brings files from the bucket into the workspace as documents.
+- **Export** writes the workspace's redacted documents to the bucket.
+
+When connecting, enter:
+
+- A **Connection name**, and a **Root path** inside the bucket.
+- The **Sync mode**: **Import** or **Export**.
+- The **Deletion policy**: **Ignore deleted files** or **Delete removed files**, for files removed at the source.
+- An optional **Schedule (cron)**, such as `0 * * * *` for every hour. Without one, the connection syncs only when you choose **Sync now**.
+- Credentials:
+  - **AWS S3**: **Bucket**, **Region**, **Access key ID** and **Secret access key**. Set **Endpoint** for S3-compatible storage such as MinIO or Cloudflare R2.
+  - **Azure Blob Storage**: **Account name**, **Container**, and an **Access key** or **SAS token**.
+  - **Google Cloud Storage**: a **Service account key (JSON)**.
+
+A connection runs one sync at a time. A sync that fails is retried automatically. To see past syncs and cancel a running one, choose **View Runs**.
+
+## Manage connections
+
+Open a connection's menu in **Connections** to **Import files**, **Export files**, **Sync now**, **Configure** it, **Test connection** or **Disconnect** it. Anyone with the Editor role or higher can run a sync.
+
+## AI providers
+
+**ChatGPT** and **Claude**, plus **Ollama** on self-hosted servers. A provider answers when someone mentions `@assistant` in a [review](/reviews/#discuss) discussion. Providers aren't used to detect sensitive information.
+
+In **Explore**, choose the provider and enter a **Connection name**, an **API key** (or a **Base URL** for Ollama), and optionally a **Default model**. Manage providers in **Providers**.
+
+## Webhooks
+
+Webhooks send a message to your own systems when something happens in the workspace, such as a detection finishing. Open **Webhooks**, under Automation in the sidebar, and choose **Create Webhook**. Enter a **Name**, an **Endpoint URL**, any **Custom headers**, and the events to send.
+
+Use **Test connection** to send a test event. **Last Delivery** shows when the webhook last delivered an event. After 10 failed deliveries in a row, Nvisy suspends the webhook; turn it back on once your endpoint is fixed.
+
+To receive webhooks and check that they come from Nvisy, see the [webhooks guide](/developers/guides/webhooks/).

@@ -15,7 +15,7 @@ The published source for [docs.nvisy.com](https://docs.nvisy.com): an
 [Astro Starlight](https://starlight.astro.build/) site that builds to plain
 HTML. Pages are MDX files under [`src/content/docs`](src/content/docs), each
 served at its path there. [`astro.config.ts`](astro.config.ts) holds the
-sidebar, the Docs / API Reference / SDKs topics, and the plugins. The endpoint
+sidebar, the Docs / Developers / Self-hosting topics, and the plugins. The endpoint
 reference is generated from [`openapi.json`](openapi.json), which is fetched
 from a running server rather than edited by hand.
 
@@ -36,20 +36,18 @@ Starlight's. When the site's palette changes, update it there too.
 
 ## Contents
 
-**[Overview](src/content/docs/index.mdx)**  
-Introduction, quickstart, and FAQ.
+**[Docs](src/content/docs)**  
+Using the Nvisy app: workspaces, documents, detection and redaction, policies,
+reviews, integrations, and the desktop app.
 
-**[Features](src/content/docs/features)**  
-Redaction workflow, AI detection, supported formats, audit trails, and integrations.
+**[Developers](src/content/docs/developers)**  
+The API: authentication, a quickstart, guides, minimal TypeScript, Python and
+Rust SDK pages, and the endpoint reference generated from the OpenAPI
+specification.
 
-**[Deployment](src/content/docs/deployment)**  
-Cloud and on-premise setup, requirements, and installation.
-
-**[API Reference](src/content/docs/api-reference)**  
-An introduction, plus REST endpoints generated from the OpenAPI specification.
-
-**[SDKs](src/content/docs/sdks)**  
-TypeScript, Python, and Rust quickstarts, API references, and examples.
+**[Self-hosting](src/content/docs/self-hosting)**  
+Running the server yourself: requirements, Docker Compose install,
+configuration, the detection engine, sign-in, and operations.
 
 ## Quick Start
 
@@ -98,11 +96,11 @@ Both fetch the spec, pretty-print it, and validate the result before writing.
 An invalid spec leaves the existing
 [`openapi.json`](openapi.json) untouched.
 
-Endpoint pages under `/api-reference/endpoints/` are rendered from that file at
+Endpoint pages under `/developers/api-reference/` are rendered from that file at
 build time by [`starlight-openapi`](https://github.com/HiDeoo/starlight-openapi),
-so a regenerated spec is the only change needed when the API surface moves. The
-[`nvisycom/sdk-ts`](https://github.com/nvisycom/sdk-ts) client is the reference
-for how the API is meant to be called.
+so a regenerated spec is the only change needed when the API surface moves.
+The spec, not an SDK, is the source of truth for hand-written pages: the SDKs
+can lag behind it.
 
 ## Project
 

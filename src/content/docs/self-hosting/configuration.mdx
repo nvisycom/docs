@@ -1,0 +1,165 @@
+---
+title: Configuration reference
+description: Every server setting, with its default.
+---
+
+import { Aside } from "@astrojs/starlight/components";
+
+The server reads its settings from environment variables. Each one also has a
+command-line flag; run `nvisy-cli --help` to see them. Settings are read only
+at startup.
+
+Durations accept forms like `500ms`, `30s`, `1h 30m`, `30d`, and `1w`.
+
+<Aside>
+With Docker Compose, the production file sets the core settings for you. Set
+anything else with an override file: see
+[Set more options](/self-hosting/install/#set-more-options).
+</Aside>
+
+## Server
+
+| Variable | Default | Description |
+| --- | --- | --- |
+| `HOST` | `127.0.0.1` | Address to bind to. Use `0.0.0.0` to listen on every interface (the Docker image does). |
+| `PORT` | `8080` | Port to listen on. |
+| `SHUTDOWN_TIMEOUT` | `30s` | How long to let in-flight requests finish on shutdown. |
+| `REQUEST_TIMEOUT` | `30s` | A request that runs longer gets a `500`. |
+| `CLIENT_IP_SOURCE` | `ConnectInfo` | Where the caller's IP comes from, for activity and security records. `ConnectInfo` is the TCP peer. Behind a proxy, use the header it sets: `RightmostXForwardedFor`, `XRealIp`, `CfConnectingIp`, `TrueClientIp`, `FlyClientIp`, `CloudFrontViewerAddress`, or `XEnvoyExternalAddress`. |
+| `COOKIE_SECURE` | `true` | Mark session cookies HTTPS-only. Set `false` only for local HTTP testing. |
+| `MAX_BODY_BYTES` | `4194304` (4 MiB) | Largest request body, except uploads. |
+| `MAX_FILE_BODY_BYTES` | `524288000` (500 MiB) | Largest upload request. Workspaces can set a lower limit. |
+
+## CORS
+
+Only needed when the web app is served from a different origin than the API.
+
+| Variable | Default | Description |
+| --- | --- | --- |
+| `CORS_ORIGINS` | localhost origins | Comma-separated origins allowed to call the API from a browser. Empty allows only `localhost` development origins. |
+| `CORS_MAX_AGE` | `1h` | How long browsers cache a preflight response. |
+| `CORS_ALLOW_CREDENTIALS` | `true` | Allow cookies on cross-origin requests. |
+
+## API reference
+
+| Variable | Default | Description |
+| --- | --- | --- |
+| `OPENAPI_JSON_PATH` | `/api/openapi.json` | Where the server serves its OpenAPI document. |
+| `OPENAPI_SCALAR_PATH` | `/api/scalar` | Where it serves an interactive API reference. |
+
+## PostgreSQL
+
+| Variable | Default | Description |
+| --- | --- | --- |
+| `POSTGRES_URL` | — (required) | Connection URL, for example `postgresql://nvisy:secret@db:5432/nvisy`. |
+| `POSTGRES_MAX_CONNECTIONS` | `10` | Pool size, from 2 to 16. |
+| `POSTGRES_CONNECTION_TIMEOUT` | `10s` | How long a request waits for a free connection before failing. Keep it below `REQUEST_TIMEOUT`. |
+| `POSTGRES_IDLE_TIMEOUT` | — | Close connections idle for this long. |
+
+## NATS
+
+| Variable | Default | Description |
+| --- | --- | --- |
+| `NATS_URL` | — (required) | Server URL. Comma-separate several for a cluster. |
+| `NATS_TOKEN` | — (required) | Authentication token. Required, but may be empty if NATS has no auth. |
+| `NATS_CLIENT_NAME` | — | Connection name shown in NATS monitoring. |
+| `NATS_CONNECT_TIMEOUT` | — | Timeout for connecting. |
+| `NATS_REQUEST_TIMEOUT` | — | Timeout for requests. |
+| `NATS_MAX_RECONNECTS` | — | Reconnection attempts before giving up. `0` retries forever. |
+
+## Storage
+
+| Variable | Default | Description |
+| --- | --- | --- |
+| `S3_BUCKET` | — (required) | Bucket for all files. It must already exist. |
+| `S3_REGION` | `us-east-1` | Region. S3-compatible services usually accept any value. |
+| `S3_ENDPOINT` | AWS S3 | URL of an S3-compatible service, such as `http://rustfs:9000`. Unset, the AWS endpoint variables apply, then AWS S3. |
+| `S3_FORCE_PATH_STYLE` | `true` | Use `endpoint/bucket/key` URLs. Most S3-compatible services need this. Set `false` for AWS S3. |
+| `S3_ACCESS_KEY_ID` | — | Access key. Leave both keys unset to use the AWS credential chain (environment variables, web identity, ECS, or instance metadata). `~/.aws` profiles are not read. |
+| `S3_SECRET_ACCESS_KEY` | — | Secret key, paired with `S3_ACCESS_KEY_ID`. |
+
+## Keys
+
+| Variable | Default | Description |
+| --- | --- | --- |
+| `AUTH_PRIVATE_PEM_FILEPATH` | `./private.pem` | Ed25519 private key that signs tokens. |
+| `AUTH_PUBLIC_PEM_FILEPATH` | `./public.pem` | The matching public key. |
+| `ENCRYPTION_KEY_FILEPATH` | `./encryption.key` | 32-byte master encryption key. |
+
+The Docker Compose setup points all three at `/etc/nvisy/`. See
+[Keys](/self-hosting/operations/#keys) to generate them.
+
+## Detection engine
+
+| Variable | Default | Description |
+| --- | --- | --- |
+| `ENGINE_CONFIG_FILEPATH` | — | TOML file listing the inference services and language models to use. Unset, only pattern-based detection runs. See [Detection engine](/self-hosting/engine/). |
+
+## Health
+
+| Variable | Default | Description |
+| --- | --- | --- |
+| `HEALTH_CACHE_DURATION` | `30s` | How long a readiness result is reused before the server checks again. |
+
+## Connections
+
+| Variable | Default | Description |
+| --- | --- | --- |
+| `CONNECTION_ENDPOINT_POLICY` | `permissive` | How endpoints that users enter for connections are checked. `permissive` allows HTTPS anywhere and plain HTTP only to loopback. `strict` allows HTTPS only, to public addresses only. |
+| `CONNECTION_SYNC_IMPORT_CONCURRENCY` | `4` | Files imported at once in one sync. |
+| `CONNECTION_SYNC_EXPORT_CONCURRENCY` | `4` | Files exported at once in one sync. |
+
+## Workspace deletion
+
+| Variable | Default | Description |
+| --- | --- | --- |
+| `WORKSPACE_PURGE_GRACE` | `30d` | How long a deleted workspace is kept before its data is removed. |
+
+## Sign-in providers
+
+See [Sign-in providers](/self-hosting/sign-in/).
+
+| Variable | Default | Description |
+| --- | --- | --- |
+| `GOOGLE_CLIENT_ID` | — | Google OAuth client ID. Set with the secret and redirect URI to turn on Google sign-in. |
+| `GOOGLE_CLIENT_SECRET` | — | Google OAuth client secret. |
+| `GOOGLE_REDIRECT_URI` | — | The server's Google callback URL, registered with Google. |
+| `GOOGLE_ISSUER` | `https://accounts.google.com` | Issuer used for discovery. |
+| `MICROSOFT_CLIENT_ID` | — | Microsoft Entra application (client) ID. |
+| `MICROSOFT_CLIENT_SECRET` | — | Microsoft Entra client secret. |
+| `MICROSOFT_REDIRECT_URI` | — | The server's Microsoft callback URL, registered with Entra. |
+| `MICROSOFT_ISSUER` | — (required for Microsoft) | Your tenant's issuer: `https://login.microsoftonline.com/<tenant-id>/v2.0`. |
+| `OIDC_ALLOWED_REDIRECT_ORIGINS` | — | Comma-separated web app origins the sign-in callback may return to. |
+| `DESKTOP_ALLOWED_REDIRECT_SCHEMES` | — | Comma-separated URL schemes the desktop app may receive tokens on. Set to `nvisy` for the desktop app. |
+
+## Cloud drives
+
+See [Cloud drive integrations](/self-hosting/cloud-drives/).
+
+| Variable | Default | Description |
+| --- | --- | --- |
+| `FILE_SERVICE_OAUTH_REDIRECT_URI` | — | The server's OAuth callback URL, shared by every provider. Unset, no cloud drive can be connected. |
+| `FILE_SERVICE_POST_AUTH_REDIRECT_URI` | — | Web app page to return to after connecting. `{workspaceHandle}` is replaced with the workspace's handle. |
+| `GOOGLE_DRIVE_CLIENT_ID`, `GOOGLE_DRIVE_CLIENT_SECRET` | — | Google Drive OAuth app. |
+| `DROPBOX_CLIENT_ID`, `DROPBOX_CLIENT_SECRET` | — | Dropbox app. |
+| `ONEDRIVE_CLIENT_ID`, `ONEDRIVE_CLIENT_SECRET` | — | OneDrive (Microsoft Entra) app. |
+| `BOX_CLIENT_ID`, `BOX_CLIENT_SECRET` | — | Box app. |
+
+## Webhook delivery
+
+| Variable | Default | Description |
+| --- | --- | --- |
+| `HTTP_TIMEOUT` | `30s` | Timeout for each webhook request. |
+| `HTTP_USER_AGENT` | — | `User-Agent` sent with webhook requests. |
+| `HTTP_MAX_RETRIES` | `1` | Immediate retries for a failed request. |
+| `HTTP_MIN_RETRY_INTERVAL` | `500ms` | Shortest wait between those retries. |
+| `HTTP_MAX_RETRY_INTERVAL` | `30s` | Longest wait between those retries. |
+
+## Logging
+
+| Variable | Default | Description |
+| --- | --- | --- |
+| `RUST_LOG` | `info` | Log filter, as comma-separated `target=level` directives. |
+| `RUST_BACKTRACE` | `0` | Set `1` or `full` to print backtraces on a crash. |
+
+The server logs to standard output. It has no metrics endpoint.

@@ -1,0 +1,43 @@
+---
+title: Key concepts
+description: Workspaces, documents, detections, policies, redactions, and reviews.
+---
+
+## Workspace
+
+A workspace holds a team's documents, policies, reviews and integrations. Everyone in it has a [role](/workspaces/members/) that decides what they can do. You can belong to several workspaces and switch between them in the sidebar.
+
+## Document
+
+A file you've uploaded or imported. Nvisy keeps two kinds:
+
+- **Original**: a file you added.
+- **Redacted**: a copy Nvisy produced, with sensitive information removed.
+
+Redacting never changes the original; it always creates a new redacted document.
+
+## Label
+
+A kind of sensitive information Nvisy can find, such as a person's name, an email address or a card number. Labels are grouped into categories like **Identity**, **Contact**, **Financial** and **Health**.
+
+## Detection
+
+One run of Nvisy over a document. A detection finds every piece of information that matches the labels or policies you chose, and records where it is and how confident Nvisy is. Each result is a **finding**.
+
+You can adjust a detection's findings before redacting: keep a finding that was flagged by mistake, or add one Nvisy missed.
+
+## Policy
+
+A saved set of rules that decides what to look for and how to redact each kind of finding, for example "mask card numbers but keep the last four digits". You can start from a template for HIPAA, GDPR, PCI DSS or CCPA, or build your own. See [About policies](/policies/).
+
+## Redaction
+
+Applying a detection's findings to a document to produce a redacted copy. You can redact the same detection more than once, for example after changing its findings.
+
+## Review
+
+An optional sign-off step. A review collects comments and approvals on a document before its redacted copy is used. See [Reviews](/reviews/).
+
+## Retention
+
+How long Nvisy keeps each kind of data before deleting it. Each workspace sets its own retention; see [Workspace settings](/workspaces/settings/#retention).

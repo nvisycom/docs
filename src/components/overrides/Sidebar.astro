@@ -1,11 +1,11 @@
 ---
 import Default from "@astrojs/starlight/components/Sidebar.astro";
 import { Icon as StarlightIcon } from "@astrojs/starlight/components";
-import { BookOpen, Braces, Package } from "@lucide/astro";
+import { BookOpen, Code, Server } from "@lucide/astro";
 
 /**
  * The sidebar after linear.app/docs: the current section's pages, with the
- * switch between sections (Docs, API Reference, SDKs) and GitHub pinned to
+ * switch between sections (Docs, Developers, Self-hosting) and GitHub pinned to
  * its foot, all as quiet rows with outline icons. Replaces
  * starlight-sidebar-topics' override, which puts the switch on top as boxed
  * icons.
@@ -16,8 +16,8 @@ const { topics, isPageWithTopic } = Astro.locals.starlightSidebarTopics;
 // Topic `icon`s in astro.config.ts name these.
 const topicIcons = {
 	"book-open": BookOpen,
-	braces: Braces,
-	package: Package,
+	code: Code,
+	server: Server,
 } as const;
 ---
 

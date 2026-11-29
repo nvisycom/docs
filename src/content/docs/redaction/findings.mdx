@@ -1,0 +1,34 @@
+---
+title: Review findings
+description: Check what was found, keep false positives, and add what was missed.
+---
+
+import { Aside } from "@astrojs/starlight/components";
+
+When a detection finishes, the **Audit** tab in Studio lists everything it found, grouped by category and then by label. Each finding shows Nvisy's confidence in it.
+
+## Check a finding
+
+- Choose **Reveal in document** to jump to a finding in the preview.
+- Turn **Highlights** on or off to see findings marked in the document.
+- Choose **View details** to see how a finding was made: for example whether it came from a pattern match or a language model, and whether overlapping findings were merged.
+
+## Keep something that was flagged by mistake
+
+Every finding is ticked, which means it will be redacted. Untick a finding to keep it as it is. You can also tick or untick a whole label or category at once.
+
+## Add something that was missed
+
+1. Mark it in the preview: select text, draw a box on an image, or drag across a stretch of audio.
+2. Choose **Pick a label** and pick the kind of information it is.
+3. Choose **Add**.
+
+The finding appears in the list marked **Added by you**. To take it out again, choose **Remove**.
+
+You need to run a detection before you can add findings.
+
+When you're done, [redact the document](/redaction/redact/). Your changes are saved with the detection when you redact, so a later redaction of the same detection starts from them.
+
+<Aside type="caution">
+Findings are deleted when the workspace's audit log [retention](/workspaces/settings/#retention) ends, 24 hours after the detection by default. After that you can't change them or redact the detection again, so run a new detection.
+</Aside>

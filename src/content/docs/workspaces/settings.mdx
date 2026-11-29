@@ -1,0 +1,44 @@
+---
+title: Workspace settings
+description: Text recognition, data retention, and review rules.
+---
+
+import { Aside } from "@astrojs/starlight/components";
+
+Open **Settings** in the sidebar. **General** holds the workspace's name, description, avatar and ID. **Data** holds the settings below. Changing them needs the Admin role or higher.
+
+## Text recognition (OCR)
+
+**OCR** decides whether Nvisy reads text from page images, such as scanned PDFs and photos of documents.
+
+| Option | Behavior |
+| --- | --- |
+| **Automatic** | Uses a document's own text where it has one, and reads text from the image on pages without it. This is the default. |
+| **Always** | Treats every page as an image and replaces it with a redacted image. Nothing drawn on a page survives underneath, at the cost of selectable text. |
+| **Never** | Uses a document's own text only. Scanned pages aren't searched. |
+
+## Retention
+
+**Retention** sets how long Nvisy keeps each kind of data, separately for:
+
+- **Original documents**: the files you upload or import.
+- **Redacted documents**: the copies Nvisy produces.
+- **Audit logs**: each detection's findings and the record of how they were made.
+- **Enrichment data**: text Nvisy extracted along the way, such as OCR text and audio transcripts.
+
+Each can be kept for a set number of days, from 1 to 365 (**Keep for days**), or only for 24 hours (**Don't keep**). **Don't keep** is the default for everything.
+
+Once a document's retention ends, its contents are deleted. The document stays listed so you can see what happened, but it can't be downloaded or redacted again. Once a detection's audit log is deleted, its findings can't be checked, changed or redacted again.
+
+<Aside type="caution">
+With the defaults, you have 24 hours to check findings, redact and download. If your team reviews redactions over several days, set a longer retention before you upload.
+</Aside>
+
+A new retention applies to data stored after you change it. Data already stored keeps the retention it had.
+
+## Reviews
+
+**Reviews** sets how a [review](/reviews/) reaches approval:
+
+- **Required approvals**: how many reviewers must approve. The default is 1.
+- **Author can approve**: whether the person who opened a review counts as one of its approvals. On by default. Turn it off to require someone else's sign-off.

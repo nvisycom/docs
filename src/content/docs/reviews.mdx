@@ -1,0 +1,54 @@
+---
+title: Reviews
+description: Get sign-off on a redaction before it is used.
+---
+
+import { Steps } from "@astrojs/starlight/components";
+
+A review is a discussion and sign-off on one document. Reviews are optional: you can redact and download without one. Use them when someone else should check a redaction before it's shared.
+
+## Open a review and ask for sign-off
+
+<Steps>
+
+1. Open the document in Studio and choose the **Review** tab.
+2. Choose **New review**. Optionally give it a title.
+3. Under **Reviewers**, choose **Add** and pick the people who should sign off.
+4. When the document is ready, choose **Submit for review**.
+
+</Steps>
+
+You can also assign reviewers from **Documents**: open a document's menu and choose **Assign**. Assigning reviewers, renaming and deleting reviews needs the Editor role or higher.
+
+## Approve or request changes
+
+Assigned reviewers see the review in **Reviews** and in the document's **Review** tab, and are notified when they're assigned. A reviewer can:
+
+- **Approve** the review.
+- **Request changes**. This clears any approvals already given, and the review goes back to its author. Once it's fixed, choose **Submit for review** again.
+
+Only assigned reviewers can approve. How many approvals a review needs, and whether its author counts as one, are set in [Workspace settings](/workspaces/settings/#reviews).
+
+To reopen an approved review, for example after a new detection, choose **Reopen**. This clears its approvals.
+
+## Statuses
+
+| Status | Meaning |
+| --- | --- |
+| **Draft** | Opened but not yet submitted. |
+| **In review** | Waiting for reviewers. |
+| **Changes requested** | A reviewer asked for changes. |
+| **Partially approved** | Some, but not all, of the required approvals are in. |
+| **Approved** | All the required approvals are in. |
+
+## Discuss
+
+Open a review from **Reviews** to see its **Discussion**, the document's **Detections** and its **Redactions**.
+
+- Leave a comment in the discussion. You can edit or delete your own comments. An approved review can't take new comments.
+- Mention a member with `@` and their username to notify them.
+- Mention `@assistant` to get a reply from an AI model. This needs an AI provider set up in [Integrations](/more/integrations/#ai-providers). The assistant sees the discussion but not the document's contents.
+
+## Find reviews
+
+**Reviews** lists every review in the workspace, with columns for **Document**, **Reviewer**, **Assigned** and **Status**. Filter by status or by who's assigned.

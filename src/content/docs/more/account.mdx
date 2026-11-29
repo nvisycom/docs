@@ -1,0 +1,35 @@
+---
+title: Account and API tokens
+description: Your profile, sign-in methods, and tokens for the API.
+---
+
+import { Aside, Steps } from "@astrojs/starlight/components";
+
+Open the account menu at the bottom of the sidebar. **Profile** opens your account's **General** tab, and **API Tokens** opens its **Tokens** tab.
+
+## Profile
+
+- **Avatar**, **Display name** and **Username**. Usernames use lowercase letters, numbers and single dashes. Your profile is the same in every workspace.
+- **Email address** is shown but can't be changed.
+- **Password**: change it, or set one if you signed up with Google or Microsoft. You can also remove your password if you sign in another way.
+- **Sign-in methods**: **Connect** or **Disconnect** Google and Microsoft.
+
+If you choose **Keep me signed in** when signing in, you stay signed in for up to 7 days without activity. Otherwise you're signed out after a day without activity.
+
+## API tokens
+
+An API token lets a script or another app use Nvisy as you, through the [API](/developers/). It can do everything you can, in every workspace you belong to.
+
+<Steps>
+
+1. In **Tokens**, choose **Create New Token**.
+2. Enter a **Token Name** and choose an **Expiration**: **7 days**, **30 days**, **90 days**, **1 year** or **Never**.
+3. Choose **Generate Token** and copy the token.
+
+</Steps>
+
+<Aside type="caution">
+The token is shown only once. Store it somewhere safe, such as a password manager. Anyone who has it can act as you.
+</Aside>
+
+**Active Tokens** lists your tokens, including your current sign-in, with when each was last used. **Rename** a token, or **Revoke** it to stop it working at once.

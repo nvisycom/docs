@@ -1,0 +1,105 @@
+---
+title: Developers
+description: Base URL, authentication, errors, and pagination.
+---
+
+import { Aside } from "@astrojs/starlight/components";
+import { Card, CardGroup } from "@/components/mdx";
+
+Everything you can do in the Nvisy app, you can do over the REST API: upload
+documents, run detections, adjust findings, produce redacted copies, and drive
+reviews. This page covers what every request has in common.
+
+<CardGroup cols={2}>
+  <Card title="API quickstart" icon="rocket" href="/developers/quickstart/">
+    Upload, detect, and redact a document with curl.
+  </Card>
+  <Card title="API reference" icon="code" href="/developers/api-reference/">
+    Every endpoint, generated from the OpenAPI specification.
+  </Card>
+</CardGroup>
+
+## Base URL
+
+```text
+https://api.nvisy.com
+```
+
+If you run Nvisy yourself, use your server's address instead. The
+specification is served at `/api/openapi.json` on every server.
+
+## Authentication
+
+Send an API token as a bearer token:
+
+```bash
+curl https://api.nvisy.com/account \
+  -H "Authorization: Bearer $NVISY_API_TOKEN"
+```
+
+Create a token in the app under **Account → API Tokens**. A token is shown
+once, when you create it, and expires after 7, 30, or 90 days, a year, or
+never. A token acts as you: it has your role in every workspace you belong to.
+
+<Aside>
+  Browser apps can use the session cookie (`nvisy.session`) that sign-in sets
+  instead of a token. Requests that change something must then also send the
+  value of the `nvisy.csrf` cookie in an `x-csrf-token` header. Requests with
+  a bearer token don't need it.
+</Aside>
+
+## IDs
+
+Most resources use bare UUIDs. Detections, redactions, webhooks, connections,
+and providers use a prefixed form, such as
+`detection_0199a6f2-3c1e-7b9a-a2d4-5f6e7d8c9b0a`. Pass IDs back exactly as you
+received them.
+
+## Errors
+
+Errors return a status code and a JSON body with a machine-readable `name`
+and a `message` you can show to a user:
+
+```json
+{ "name": "not_found", "message": "Resource not found" }
+```
+
+| Status | `name`                                                       | Meaning                                                          |
+| ------ | ------------------------------------------------------------ | ---------------------------------------------------------------- |
+| 400    | `bad_request`                                                | The request is malformed or fails validation.                    |
+| 401    | `unauthorized`, `missing_auth_token`, `malformed_auth_token` | No valid token or session.                                       |
+| 403    | `forbidden`                                                  | Your role in the workspace doesn't allow this.                   |
+| 404    | `not_found`                                                  | The resource doesn't exist, or you can't see it.                 |
+| 409    | `conflict`                                                   | The resource is in the wrong state, such as an unfinished detection. |
+| 413    | `payload_too_large`                                          | An upload or request body is over the limit.                     |
+| 500    | `internal_server_error`                                      | Something went wrong on the server.                              |
+
+## Pagination
+
+List endpoints return one page at a time:
+
+```json
+{ "items": [ … ], "nextCursor": "…", "total": 42 }
+```
+
+Pass `nextCursor` back as `after` to get the next page. When `nextCursor` is
+missing, you have the last page. Set `limit` (1 to 100, default 20) to change
+the page size, and `includeCount=true` to get `total`.
+
+```bash
+curl "https://api.nvisy.com/workspaces/$WORKSPACE_ID/documents?limit=50&after=$CURSOR" \
+  -H "Authorization: Bearer $NVISY_API_TOKEN"
+```
+
+## Limits
+
+- Requests time out after 30 seconds.
+- JSON bodies are limited to 4 MiB.
+- Uploads are limited to 500 MiB per request, or less if the workspace sets
+  a lower limit.
+
+## Next steps
+
+- [API quickstart](/developers/quickstart/): redact a document end to end.
+- [Webhooks](/developers/guides/webhooks/): get told when work finishes.
+- [SDKs](/developers/sdks/typescript/): TypeScript, Python, and Rust clients.

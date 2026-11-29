@@ -1,0 +1,50 @@
+---
+title: Members and roles
+description: Invite people and choose what each of them can do.
+---
+
+import { Aside, Steps } from "@astrojs/starlight/components";
+
+Manage people in **Team**. The **Team Members** tab lists everyone in the workspace, and **Pending Invites** lists invitations that haven't been used yet. Inviting and removing people needs the Admin role or higher.
+
+## Roles
+
+Each member has one role. Each role can do everything the roles above it in this table can do, plus more.
+
+| Role | Can |
+| --- | --- |
+| **Reviewer** | View documents, detections, policies, reviews, analytics and activity. Download redacted documents and audits, but not originals. Comment on reviews, and approve or request changes on reviews they're assigned to. |
+| **Editor** | Upload, rename and delete documents, and download originals. Run detections and redactions. Open, rename and delete reviews, and assign reviewers. Run integration syncs. |
+| **Admin** | Change workspace settings. Invite and remove members. Manage integrations, AI providers, policies and webhooks. |
+| **Owner** | Change members' roles and delete the workspace. |
+
+A Reviewer never sees a document's original contents, only its redacted copies.
+
+## Invite people
+
+<Steps>
+
+1. In **Team**, choose **Invite members**.
+2. Choose the **Role** new members get. The default is Editor.
+3. Choose when the invitation expires under **Invite expires**: **24 Hours**, **7 Days** or **30 Days**.
+4. Under **Or share a join link**, choose **Generate link**, copy the link and send it to the people you're inviting.
+
+</Steps>
+
+Anyone who opens the link and signs in can choose **Accept** or **Decline**. People who accept join with the role you chose, until the link expires. Treat the link as a password: anyone who has it can join.
+
+<Aside type="note">
+You can also enter **Email addresses** and choose **Send invite**. Nvisy doesn't send email, though, and an email invite can only be accepted by the account with that address, so a join link is the reliable way to add people for now.
+</Aside>
+
+To cancel an invitation, find it in **Pending Invites** and choose **Cancel**.
+
+## Change a member's role
+
+Only an Owner can change roles. In **Team Members**, open the member's menu, choose **Edit**, pick a new **Role** and save. An Owner's own role can't be changed.
+
+## Remove a member or leave
+
+To remove someone, open their menu in **Team Members** and choose **Delete**. To leave a workspace yourself, open **Settings** and choose **Leave Workspace**.
+
+An Owner can't be removed, and a workspace's only Owner can't leave it.

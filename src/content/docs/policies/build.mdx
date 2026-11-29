@@ -1,0 +1,62 @@
+---
+title: Build a policy
+description: Write your own rules and redaction methods.
+---
+
+import { Aside } from "@astrojs/starlight/components";
+
+In **Policies**, choose **New policy**. The editor has three sections. When you're done, choose **Create**. To change a policy later, open its menu and choose **Edit**, then **Save changes**.
+
+## Details
+
+A **Name**, a **Slug** generated from it, and an optional **Description**.
+
+## Vocabulary
+
+What the policy can find, beyond Nvisy's built-in labels:
+
+- **Custom labels**: your own kinds of information, such as an internal project code name.
+- **Label scopes**: named sets of labels that rules can refer to together, such as "contact details".
+- **Custom matchers**: ways to find a custom label, either a **Pattern** (a regular expression) or a list of **Terms**.
+
+## Behavior
+
+**Rules** decide what happens to each finding. They run in order, and the first rule that matches a finding decides what happens to it. Use the arrows to reorder them.
+
+- A **Conditional rule** matches findings on conditions: **Confidence ≥** a value, **Tag is one of**, **Coreference of**, or **Label in scope**.
+- A **Label table** lists labels, each with its own redaction method.
+
+**Fallback** sets what happens to any finding no rule matched. Without one, those findings are left as they are.
+
+### Redaction methods
+
+Each rule sets a method for each kind of content.
+
+**Text**
+
+| Method | Result |
+| --- | --- |
+| **Replace** | Swaps the text for a placeholder, such as the label's name. |
+| **Mask** | Replaces characters with a mask character, optionally keeping some at the start or end. |
+| **Hash** | Replaces the text with a one-way SHA-256 or SHA-512 hash. |
+| **Erase** | Deletes the text. |
+| **Keep** | Leaves the text as it is. |
+| **Truncate** | Shortens the text to its first or last characters. |
+| **Pseudonymize** | Replaces the text with a stand-in that's the same everywhere the same thing is mentioned. |
+| **Fake data** | Replaces the text with a realistic fake value in the same language. |
+| **Clamp** | Groups numbers past a limit, for example every age over 89 becomes "90 or older". |
+| **Generalize date** | Reduces a date to a coarser one, such as its year. |
+| **HMAC hash** | Replaces the text with a keyed hash. |
+| **Encrypt** | Replaces the text with ciphertext that can be decrypted with the key. |
+
+Find the less common methods under **More operators**.
+
+**Image**: **Blur**, **Pixelate**, **Erase** (cover with a solid box) or **Keep**.
+
+**Audio**: **Silence** (keeps the recording's length), **Beep**, **Erase** (cuts the segment out) or **Keep**.
+
+**Tabular**: **Drop row** or **Drop column** removes the whole row or column a finding is in. Text methods apply to individual cells.
+
+<Aside type="note">
+**HMAC hash** and **Encrypt** need a key that's supplied with each redaction over the [API](/developers/guides/edits-and-redactions/). Studio can't supply one yet, so use these methods only in policies you redact with over the API.
+</Aside>

@@ -1,0 +1,189 @@
+---
+title: Policies
+description: Create policies from templates, inline definitions, or labels.
+---
+
+import { Aside, TabItem, Tabs } from "@astrojs/starlight/components";
+
+A policy decides what a detection looks for and how each kind of information
+is redacted. Creating, changing, and deleting policies needs the Admin role.
+Running them needs only Editor.
+
+If you just want to find and remove a list of labels, you don't need a policy:
+[detect by labels](/developers/guides/detections/#start-a-detection) instead.
+
+## Kinds
+
+- **Authored** policies are the ones you create from a template or a
+  definition. You can edit them.
+- **Derived** policies are created for you when you detect by labels. They
+  can't be edited, and the same label list always reuses the same policy.
+  To build on one, [promote](#promote-a-derived-policy) it.
+
+`GET /workspaces/{workspaceId}/policies?kind=authored` lists one kind.
+
+## Create from a template
+
+Templates cover common regulations. Each has its own options:
+
+<Tabs>
+  <TabItem label="HIPAA">
+
+    ```json
+    { "source": "template", "template": { "kind": "hipaa_deidentification", "method": "safe_harbor" } }
+    ```
+
+    `method` is `safe_harbor`, `limited_data_set`, or `expert_determination`.
+    `accounts` is `standard` (default) or `extended`.
+
+  </TabItem>
+  <TabItem label="GDPR">
+
+    ```json
+    { "source": "template", "template": { "kind": "gdpr_article9", "treatment": "pseudonymize" } }
+    ```
+
+    `treatment` is `erase` or `pseudonymize`. `scope` is `article9` (default),
+    `article9_with_reid_hardening`, or `article9_and10`.
+
+  </TabItem>
+  <TabItem label="PCI DSS">
+
+    ```json
+    { "source": "template", "template": { "kind": "pci_dss", "part": { "part": "pan_render", "render": "truncate_last_four" } } }
+    ```
+
+    `part` is either `pan_render`, with `render` set to `truncate`,
+    `truncate_last_four`, `hmac_sha256`, or `hmac_sha512`, or `sav_erase`.
+
+  </TabItem>
+  <TabItem label="CCPA">
+
+    ```json
+    { "source": "template", "template": { "kind": "ccpa" } }
+    ```
+
+  </TabItem>
+</Tabs>
+
+```bash
+curl "$NVISY_API/workspaces/$WORKSPACE_ID/policies" \
+  -H "Authorization: Bearer $NVISY_API_TOKEN" \
+  -H "Content-Type: application/json" \
+  -d '{
+    "displayName": "Patient letters",
+    "source": "template",
+    "template": { "kind": "hipaa_deidentification", "method": "safe_harbor" }
+  }'
+```
+
+`displayName` and `description` are optional and default to the template's
+own. Display names must be unique in the workspace.
+
+## Write your own
+
+Send `"source": "inline"` with a `definition`:
+
+```json
+{
+  "source": "inline",
+  "displayName": "Support tickets",
+  "definition": {
+    "name": "Support tickets",
+    "rules": [
+      {
+        "id": "0199a6f8-0000-7000-8000-000000000001",
+        "name": "Keep low-confidence matches",
+        "kind": "predicated",
+        "predicate": { "kind": "not", "not": { "kind": "confidence", "min": 0.5 } },
+        "action": { "text": { "kind": "keep" } }
+      },
+      {
+        "id": "0199a6f8-0000-7000-8000-000000000002",
+        "name": "Mask contact details",
+        "kind": "table",
+        "operators": [
+          { "label": "email_address", "action": { "text": { "kind": "mask", "keep_suffix": 4 } } },
+          { "label": "phone_number", "action": { "text": { "kind": "replace", "template": "[PHONE]" } } }
+        ]
+      }
+    ],
+    "fallback": {
+      "text": { "kind": "replace" },
+      "image": { "kind": "cover" },
+      "audio": { "kind": "beep" },
+      "tabular": { "kind": "cell", "spec": { "kind": "remove" } }
+    }
+  }
+}
+```
+
+A definition has:
+
+- `rules`: checked in order for each finding; the **first match wins**. Each
+  rule has an `id` (a UUID you choose) and a `name`, and is one of:
+  - `predicated`: a `predicate` and the `action` to take when it matches.
+  - `table`: a list of `operators`, each a `label` and its `action`.
+- `fallback`: what to do with a finding no rule matches.
+- `scopes`: named lists of labels, which rules can refer to with the
+  `labelInScope` predicate.
+
+An action sets a redaction method for each modality: `text`, `image`,
+`audio`, and `tabular`.
+
+### Predicates
+
+| `kind`         | Matches a finding when                                      |
+| -------------- | ----------------------------------------------------------- |
+| `confidence`   | Its confidence is at least `min` (0 to 1).                  |
+| `labelOneOf`   | Its label is one of `labels`.                               |
+| `tagOneOf`     | Its label has one of `tags`, such as `pii`, `phi`, or `pci`. |
+| `labelInScope` | Its label is in the named `scope`.                          |
+| `coRef`        | It's in the coreference cluster `coref`: other mentions of the same person or thing. |
+| `all`, `any`, `not` | Combine other predicates.                              |
+
+### Redaction methods
+
+| Modality  | `kind`                                                                                                        |
+| --------- | ------------------------------------------------------------------------------------------------------------- |
+| `text`    | `remove`, `keep`, `mask`, `replace`, `hash`, `fake`, `pseudonymize`, `encrypt`, `hmac_hash`, `truncate`, `clamp`, `generalize_date` |
+| `image`   | `cover`, `blur`, `pixelate`, `keep`                                                                           |
+| `audio`   | `remove` (cut), `cover` (silence), `beep`, `keep`                                                             |
+| `tabular` | `cell` (apply a text method to the cell), `drop_row`, `drop_column`                                           |
+
+Some methods take options, such as `mask_char` and `keep_suffix` for `mask`,
+or `template` for `replace` (default `[{label}]`). The
+[API reference](/developers/api-reference/operations/workspacesworkspaceidpolicies/post/)
+lists them all.
+
+<Aside>
+  `encrypt` and `hmac_hash` need a key when you redact. See
+  [Encrypt and HMAC hash](/developers/guides/edits-and-redactions/#encrypt-and-hmac-hash).
+</Aside>
+
+## Change a policy
+
+`PATCH /workspaces/{workspaceId}/policies/{policyId}` updates `displayName`,
+`description`, or `definition`. A new `definition` replaces the whole body
+and creates a new version; `versionNumber` on the policy goes up. Detections
+keep the version they ran with, so redacting an older detection gives the
+same result as before.
+
+Derived policies can't be changed; the request returns `400`.
+
+## Promote a derived policy
+
+```bash
+curl "$NVISY_API/workspaces/$WORKSPACE_ID/policies/$POLICY_ID/promote" \
+  -H "Authorization: Bearer $NVISY_API_TOKEN" \
+  -H "Content-Type: application/json" \
+  -d '{"displayName": "Contact details"}'
+```
+
+The policy keeps its ID and definition and becomes an authored policy you can
+edit. Promoting a policy that's already authored returns `400`.
+
+## Delete a policy
+
+`DELETE /workspaces/{workspaceId}/policies/{policyId}` removes it from the
+workspace, so new detections can't use it.

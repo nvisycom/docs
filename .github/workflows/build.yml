@@ -58,3 +58,6 @@ jobs:
       # Fails on any broken internal link or anchor.
       - name: Build site
         run: npm run build
+
+      - name: Check links into the API reference
+        run: npm run --silent links:check

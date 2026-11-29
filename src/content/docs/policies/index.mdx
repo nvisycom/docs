@@ -1,0 +1,34 @@
+---
+title: About policies
+description: Rules that decide what is found and how it is redacted.
+---
+
+import { Card, CardGroup } from "@/components/mdx";
+
+A policy is a saved set of rules for detecting and redacting. It says which kinds of information to look for and what to do with each finding: remove it, mask it, replace it with a placeholder, blur it, and so on. Running detections with a policy gives every document the same treatment.
+
+Manage policies in **Policies**, under Automation in the sidebar. Everyone in a workspace can see its policies and Editors can run detections with them, but creating, editing and deleting policies needs the Admin role or higher.
+
+<CardGroup cols={2}>
+	<Card title="Use a template" icon="shield-check" href="/policies/templates/">
+		Start from HIPAA, GDPR Article 9, PCI DSS or CCPA.
+	</Card>
+	<Card title="Build a policy" icon="wrench" href="/policies/build/">
+		Write your own rules and redaction methods.
+	</Card>
+</CardGroup>
+
+## Authored and derived policies
+
+**Policies** lists two kinds:
+
+- **Authored**: policies someone created from a template or from scratch. You can edit them.
+- **Derived**: policies Nvisy saved when someone [detected by labels](/redaction/detect/#labels-and-derived-policies). They're read-only.
+
+To turn a derived policy into an authored one you can edit and reuse, open its menu and choose **Save**, give it a **Policy name**, and confirm.
+
+## Changes and earlier detections
+
+Each time a policy changes, Nvisy keeps the earlier version. A detection always uses the version that was current when it ran, including when you redact it again later, so editing a policy never changes the results of detections that already ran. To apply a changed policy to a document, run a new detection.
+
+Deleting a policy doesn't affect detections that already used it.

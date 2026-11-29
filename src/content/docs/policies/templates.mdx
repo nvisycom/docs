@@ -1,0 +1,46 @@
+---
+title: Use a template
+description: Start from HIPAA, GDPR, PCI DSS, or CCPA.
+---
+
+import { Steps } from "@astrojs/starlight/components";
+
+Templates create a policy that follows a regulation's rules, which you can then edit like any other. Creating a policy needs the Admin role or higher.
+
+<Steps>
+
+1. In **Policies**, choose **View templates**, or open the **Templates** tab.
+2. Find the template and set its options, described below.
+3. Choose **Use template**.
+4. Enter a **Name** for the policy, check its **Slug**, and choose **Create policy**.
+
+</Steps>
+
+The new policy appears in **Policies** as an authored policy. Editing it doesn't change the template.
+
+## Templates
+
+### HIPAA De-identification
+
+Removes protected health information under HIPAA §164.514.
+
+- **De-identification method**: **Safe Harbor**, **Limited Data Set** or **Expert Determination**.
+- **Account identifiers**: **Standard** covers bank accounts, IBANs and payment cards. **Extended** also covers crypto wallet addresses.
+
+### GDPR Article 9
+
+Redacts special categories of personal data under the EU GDPR, such as health, religion and ethnic origin.
+
+- **Treatment**: **Erase** removes each finding. **Pseudonymize** replaces it with a stand-in that's the same every time it appears.
+- **Scope**: **Article 9** covers the special categories only. **Article 9 + re-ID hardening** adds details that could re-identify someone in combination. **Articles 9 & 10** adds data about criminal convictions and offences.
+
+### PCI DSS
+
+Protects stored cardholder data under PCI DSS.
+
+- **DSS subsection**: **Render stored PAN (§3.5.1)** renders card numbers unreadable. **Erase sensitive auth data** removes data such as card security codes and PINs.
+- **Render approach**, for stored card numbers: **Truncate**, **Truncate to last four**, **HMAC-SHA256** or **HMAC-SHA512**. The HMAC approaches need a key that's supplied when redacting over the [API](/developers/guides/edits-and-redactions/), so choose a truncation approach for redactions you run in Studio.
+
+### CCPA
+
+Redacts the personal information categories covered by the California Consumer Privacy Act. It has no options.
