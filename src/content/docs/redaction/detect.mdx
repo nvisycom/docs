@@ -1,0 +1,35 @@
+---
+title: Run a detection
+description: Find sensitive information in a document.
+---
+
+import { Steps } from "@astrojs/starlight/components";
+
+Running a detection needs the Editor role or higher.
+
+<Steps>
+
+1. In **Documents**, open a document's menu and choose **Open in Studio**.
+2. In the **Detect** tab, choose what to look for:
+   - **Labels**: tick the kinds of information to find, grouped by category, such as **Identity**, **Contact**, **Financial** and **Health**. This needs no setup.
+   - **Policies**: pick one or more of the workspace's [policies](/policies/). A policy also decides how each finding is redacted.
+3. Optionally narrow the detection to the document's context:
+   - **Jurisdictions**: the countries the document relates to, such as `US` or `DE`. This helps Nvisy recognize country-specific formats like national ID numbers.
+   - **Languages**: the languages the document is written or spoken in, such as `en` or `de`.
+4. Choose **Run detection**.
+
+</Steps>
+
+A detection takes a few seconds for a short text file and longer for long PDFs, scans and audio. You can keep working while it runs, and you're notified when it finishes. The results open in the **Audit** tab; see [Review findings](/redaction/findings/).
+
+To run a document again with different choices, choose **Run again**. Each run is a separate detection, and earlier ones stay available.
+
+## Labels and derived policies
+
+When you detect by labels, Nvisy saves your choice of labels as a **Derived** policy, so the next detection with the same labels reuses it. Derived policies appear in **Policies** and are read-only. To edit one and use it like any other policy, open it and choose **Save**. See [About policies](/policies/#authored-and-derived-policies).
+
+## See all detections
+
+**Detections**, under Observability in the sidebar, lists every detection in the workspace with its **File**, who **Triggered by**, **Status** and when it **Started**. From a detection's menu you can **Open in Studio**, **See details**, or **Download audit (JSON)** or **(CSV)** for a record of everything it found.
+
+A detection is **Pending** while it waits to start, **Executing** while it runs, and then **Complete** or failed.

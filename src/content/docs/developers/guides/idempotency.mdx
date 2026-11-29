@@ -1,0 +1,45 @@
+---
+title: Retrying safely
+description: Use idempotency keys so a retry does not run twice.
+---
+
+import { Aside } from "@astrojs/starlight/components";
+
+If a request times out, you can't tell whether the server acted on it. For
+starting a detection, which does real work, send an `Idempotency-Key` header
+so you can retry without starting it twice.
+
+```bash
+curl "$NVISY_API/workspaces/$WORKSPACE_ID/detections" \
+  -H "Authorization: Bearer $NVISY_API_TOKEN" \
+  -H "Content-Type: application/json" \
+  -H "Idempotency-Key: 6f1c2b7e-intake-2026-11-28-0042" \
+  -d '{"documentId": "'"$DOCUMENT_ID"'", "source": "labels", "labels": ["person_name"]}'
+```
+
+- The first request with a key starts the detection and returns `202`.
+- A later request with the same key in the same workspace returns that same
+  detection with `200`, and starts nothing.
+
+A key is any ASCII string of 1 to 255 characters. A UUID, or an ID from your
+own system such as an intake record number, works well. Without the header,
+every request starts a new detection.
+
+<Aside type="caution">
+  The server matches on the key alone; it doesn't compare request bodies.
+  Reusing a key for a different document returns the first detection, not a
+  new one. Use one key per piece of work.
+</Aside>
+
+## Other requests
+
+`POST /workspaces/{workspaceId}/detections` is the only endpoint that takes an
+idempotency key today. For the rest:
+
+- **Uploads** are atomic: either every file in the request is stored, or none
+  are. Uploading the same file again creates another document record.
+- **Redactions** are safe to repeat. Each one makes a new redacted copy; a
+  retry leaves you with an extra document, which you can delete.
+- **Bulk delete** (`POST /workspaces/{workspaceId}/documents/delete`) skips
+  documents that are already gone, so you can retry it.
+- **Reads** (`GET`) are always safe to retry.

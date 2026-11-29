@@ -1,0 +1,112 @@
+---
+title: Detection engine
+description: Entity recognition, text recognition, speech-to-text, and language models.
+---
+
+import { Aside } from "@astrojs/starlight/components";
+
+The detection engine runs inside the server. Pattern-based recognizers are
+always on and need no setup: they find structured data such as email
+addresses, phone numbers, and card numbers. Everything else comes from the
+services you list in the engine config.
+
+| Component | Finds or adds | Backends this server supports |
+| --- | --- | --- |
+| Named-entity recognition (`recognizers.ner`) | Names, organizations, and other free-form entities in text | `bento` (the `ner` inference service) |
+| Language models (`recognizers.llm`) | Entities that need context to spot, in text and optionally images | `open-ai`, `anthropic`, `gemini`, `ollama` |
+| Text recognition (`enrichers.ocr`) | Text in images and scanned pages, so it can be detected | `bento` (the `ocr` inference service) |
+| Speech-to-text (`enrichers.stt`) | A transcript of audio, so it can be detected | `bento` (the `stt` inference service) |
+
+Every configured component runs on every detection whose content type it
+handles. The settings are deployment-wide: workspaces can't change them.
+
+## The engine config
+
+Point `ENGINE_CONFIG_FILEPATH` at a TOML file. With Docker Compose this is
+`config/engine.toml`, mounted at `/etc/nvisy/engine.toml`. Without the file,
+only pattern-based detection runs.
+
+```toml title="engine.toml"
+[[recognizers.ner]]
+name = "bento-ner"
+kind = "bento"
+base_url = "http://ner:3000"
+model = "fastino/gliner2-privacy-filter-PII-multi"
+
+[[enrichers.ocr]]
+name = "bento-ocr"
+kind = "bento"
+base_url = "http://ocr:3000"
+model = "db_resnet50+Felix92/onnxtr-parseq-multilingual-v1@7d7329948dbcff02637a3eb9c14ae0c4440c5ed0"
+
+[[enrichers.stt]]
+name = "bento-stt"
+kind = "bento"
+base_url = "http://stt:3000"
+model = "large-v3-turbo"
+```
+
+This is `engine.example.toml` from the server repository. The URLs are the
+inference services' addresses on the Compose network. Delete the entry for any
+service you don't run.
+
+Each entry takes:
+
+- `name`: unique within its list. It appears in each finding's audit trail.
+- `kind`: the backend.
+- The backend's own fields: `base_url` and `model` for `bento`.
+- `tags` (optional): labels for grouping components.
+
+The server reads the file only at startup. Restart it after a change.
+
+## Add a language model
+
+<Aside type="caution">
+A language model recognizer sends document text (and images, if you allow
+them) to its provider. Use `ollama` to keep it on your own network.
+</Aside>
+
+```toml title="engine.toml"
+[[recognizers.llm]]
+name = "anthropic-llm"
+kind = "anthropic"
+api_key = "${ANTHROPIC_API_KEY}"
+model = "claude-sonnet-5-5"
+modalities = ["text"]
+```
+
+- `kind`: `open-ai`, `anthropic`, or `gemini` take `api_key`, `model`, and an
+  optional `base_url`. `ollama` takes `model` and `base_url`.
+- `modalities`: `["text"]` by default. Add `"image"` only for a model that
+  accepts images.
+- `${VAR}` is replaced with that environment variable when the file is read.
+  With Docker Compose, pass the variable to the server container in an
+  [override file](/self-hosting/install/#set-more-options).
+
+Language models configured here are separate from the AI providers a workspace
+adds under **Integrations**. Those are used only for `@assistant` replies in
+review comments, never for detection.
+
+## Tune the inference services
+
+The inference services are set through variables in `docker/.env`:
+
+| Variable | Default | Description |
+| --- | --- | --- |
+| `ELIDE_VERSION` | Pinned in `compose.inference.yaml` | Image version for all three services. |
+| `ELIDE_NER_MODEL` | `fastino/gliner2-privacy-filter-PII-multi` | NER model. |
+| `ELIDE_OCR_DETECTION` | `db_resnet50` | OCR text detection model. |
+| `ELIDE_OCR_RECOGNITION` | `Felix92/onnxtr-parseq-multilingual-v1@…` | OCR recognition model. A Hugging Face model must be pinned to a commit. |
+| `ELIDE_STT_MODEL` | `large-v3-turbo` | Speech-to-text model. |
+| `ELIDE_OCR_DEVICE`, `ELIDE_STT_DEVICE` | `cpu` | Where to run the model. |
+| `ELIDE_STT_DIARIZE` | `false` | Tell speakers apart. Needs `ELIDE_STT_HF_TOKEN`, a Hugging Face token with access to the gated diarization model. |
+
+If you change a model, update the matching `model` in `engine.toml` too.
+
+The default OCR recognizer reads twelve European languages in Latin script. It
+doesn't read Cyrillic.
+
+## Check what's running
+
+Signed-in users can list the recognizers the server has loaded with
+[`GET /capabilities/recognizers`](/developers/api-reference/operations/capabilitiesrecognizers/).

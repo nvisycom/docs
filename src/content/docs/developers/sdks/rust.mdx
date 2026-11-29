@@ -1,0 +1,66 @@
+---
+title: Rust SDK
+description: Install and use the Rust SDK.
+---
+
+import { Aside } from "@astrojs/starlight/components";
+
+`nvisy-sdk` is an async Rust client built on `reqwest` and `tokio`.
+
+<Aside type="caution">
+  Version 0.1.1 covers only the health check. For everything else, call the
+  API directly; the [API reference](/developers/api-reference/) has a
+  `reqwest` example for every endpoint.
+</Aside>
+
+## Install
+
+```toml
+[dependencies]
+nvisy-sdk = "0.1"
+tokio = { version = "1", features = ["macros", "rt-multi-thread"] }
+```
+
+TLS uses `rustls` by default. Turn on the `native-tls` feature (and turn off
+default features) to use the platform's TLS instead, or `tracing` for
+request spans.
+
+## Configure
+
+```rust
+use std::time::Duration;
+use nvisy_sdk::{Nvisy, Result};
+
+fn client() -> Result<Nvisy> {
+    Nvisy::builder()
+        .with_api_key(std::env::var("NVISY_API_TOKEN").unwrap())
+        .with_base_url("https://api.nvisy.com")
+        .with_timeout(Duration::from_secs(30))
+        .with_max_retries(3u32)
+        .build()
+}
+```
+
+`Nvisy::with_api_key(token)` is a shortcut with the defaults.
+
+## Example
+
+```rust
+use nvisy_sdk::service::MonitorService;
+use nvisy_sdk::{Nvisy, Result};
+
+#[tokio::main]
+async fn main() -> Result<()> {
+    let client = Nvisy::with_api_key(std::env::var("NVISY_API_TOKEN").unwrap())?;
+    let health = client.health(None).await?;
+    println!("{:?}", health.status);
+    Ok(())
+}
+```
+
+## Coverage
+
+| Area                                    | Covered |
+| --------------------------------------- | ------- |
+| Health check (`GET /health`)            | Yes     |
+| Everything else                         | No      |

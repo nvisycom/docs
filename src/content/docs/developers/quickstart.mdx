@@ -1,0 +1,130 @@
+---
+title: API quickstart
+description: Upload, detect, and redact a document over the API.
+---
+
+import { Aside, Steps } from "@astrojs/starlight/components";
+
+This walks through the whole flow with curl: upload a file, find personal
+data in it, and download a redacted copy. You need an API token (create one
+under **Account → API Tokens**) and a workspace where you're an Editor or
+higher.
+
+```bash
+export NVISY_API_TOKEN="…"
+export NVISY_API="https://api.nvisy.com"
+```
+
+<Steps>
+
+1. **Find your workspace ID.**
+
+   ```bash
+   curl "$NVISY_API/workspaces" \
+     -H "Authorization: Bearer $NVISY_API_TOKEN"
+   ```
+
+   Copy the `id` of the workspace you want to use:
+
+   ```bash
+   export WORKSPACE_ID="…"
+   ```
+
+2. **Upload a document.** Send one or more files as `multipart/form-data`:
+
+   ```bash
+   printf 'Patient: Jane Doe\nEmail: jane.doe@example.com\nPhone: +1 415 555 0134\n' > note.txt
+
+   curl "$NVISY_API/workspaces/$WORKSPACE_ID/documents" \
+     -H "Authorization: Bearer $NVISY_API_TOKEN" \
+     -F "documents=@note.txt"
+   ```
+
+   The response is a list with one document per file. Keep its `id`:
+
+   ```bash
+   export DOCUMENT_ID="…"
+   ```
+
+3. **Start a detection.** Name the kinds of information to find. Each label
+   is a built-in type; `GET /capabilities/labels` lists all of them.
+
+   ```bash
+   curl "$NVISY_API/workspaces/$WORKSPACE_ID/detections" \
+     -H "Authorization: Bearer $NVISY_API_TOKEN" \
+     -H "Content-Type: application/json" \
+     -d '{
+       "documentId": "'"$DOCUMENT_ID"'",
+       "source": "labels",
+       "labels": ["person_name", "email_address", "phone_number"]
+     }'
+   ```
+
+   The server answers `202 Accepted` with the detection in the `pending`
+   state and runs it in the background. Keep its `id`, which looks like
+   `detection_…`:
+
+   ```bash
+   export DETECTION_ID="detection_…"
+   ```
+
+4. **Wait for it to finish.** Read the detection until `status` is
+   `complete` (or `failed`, with the reason in `error`):
+
+   ```bash
+   curl "$NVISY_API/workspaces/$WORKSPACE_ID/detections/$DETECTION_ID" \
+     -H "Authorization: Bearer $NVISY_API_TOKEN"
+   ```
+
+   Rather than poll, you can [stream status changes](/developers/guides/detections/#follow-status-live)
+   or [receive a webhook](/developers/guides/webhooks/).
+
+5. **Look at what was found** (optional):
+
+   ```bash
+   curl "$NVISY_API/workspaces/$WORKSPACE_ID/detections/$DETECTION_ID/analysis" \
+     -H "Authorization: Bearer $NVISY_API_TOKEN"
+   ```
+
+   The findings are under `report.parts[].entities`, each with an `id`,
+   `label`, `location`, and `confidence`.
+
+6. **Redact.** This produces a new, redacted document and returns
+   `201 Created`:
+
+   ```bash
+   curl -X POST "$NVISY_API/workspaces/$WORKSPACE_ID/detections/$DETECTION_ID/redactions" \
+     -H "Authorization: Bearer $NVISY_API_TOKEN"
+   ```
+
+   Keep `outputDocumentId` from the response:
+
+   ```bash
+   export OUTPUT_ID="…"
+   ```
+
+7. **Download the redacted file.**
+
+   ```bash
+   curl "$NVISY_API/workspaces/$WORKSPACE_ID/documents/$OUTPUT_ID/content" \
+     -H "Authorization: Bearer $NVISY_API_TOKEN" \
+     -o note.redacted.txt
+   ```
+
+</Steps>
+
+<Aside type="caution">
+  By default a workspace keeps uploaded files, detection results, and redacted
+  files for only 24 hours (`ephemeral` retention). Download what you need, or
+  set a longer retention in the workspace settings, or for one detection's
+  outputs with `retentionOverride`.
+</Aside>
+
+## Next steps
+
+- [Detections and live updates](/developers/guides/detections/): policies,
+  scope, and status streams.
+- [Edits and redactions](/developers/guides/edits-and-redactions/): fix
+  findings before you redact.
+- [Policies](/developers/guides/policies/): choose how each kind of
+  information is redacted.

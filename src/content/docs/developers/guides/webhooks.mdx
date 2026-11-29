@@ -1,0 +1,184 @@
+---
+title: Webhooks
+description: Receive events and verify their signatures.
+---
+
+import { Aside, TabItem, Tabs } from "@astrojs/starlight/components";
+
+A webhook sends an HTTP `POST` to your URL when something happens in a
+workspace, such as a detection finishing or a review being approved. Creating
+and changing webhooks needs the Admin role.
+
+## Create a webhook
+
+```bash
+curl "$NVISY_API/workspaces/$WORKSPACE_ID/webhooks" \
+  -H "Authorization: Bearer $NVISY_API_TOKEN" \
+  -H "Content-Type: application/json" \
+  -d '{
+    "displayName": "Detection results",
+    "description": "Notify the records system",
+    "url": "https://example.com/nvisy/webhook",
+    "events": ["detection.completed", "detection.failed", "redaction.created"]
+  }'
+```
+
+The response includes a `secret`. It's shown only this once, so store it: you
+need it to [verify deliveries](#verify-signatures).
+
+You can also set `headers`, custom headers sent with every delivery, and
+`status`: `enabled` (the default) or `disabled`.
+
+Send a test delivery before you depend on it:
+
+```bash
+curl -X POST "$NVISY_API/workspaces/$WORKSPACE_ID/webhooks/$WEBHOOK_ID/test" \
+  -H "Authorization: Bearer $NVISY_API_TOKEN" \
+  -H "Content-Type: application/json" \
+  -d '{}'
+```
+
+It returns your endpoint's `statusCode` and `responseTimeMs`. Test deliveries
+have the event `webhook:test` and don't count towards failures.
+
+## Events
+
+| Subject     | Events                                                                                                   |
+| ----------- | -------------------------------------------------------------------------------------------------------- |
+| Documents   | `document.created`, `document.updated`, `document.deleted`                                               |
+| Detections  | `detection.started`, `detection.completed`, `detection.failed`                                           |
+| Redactions  | `redaction.created`                                                                                      |
+| Reviews     | `review.opened`, `review.renamed`, `review.submitted`, `review.changes_requested`, `review.approved`, `review.reopened`, `review.assigned`, `review.unassigned` |
+| Policies    | `policy.created`, `policy.updated`, `policy.deleted`                                                     |
+| Members     | `member.added`, `member.updated`, `member.deleted`                                                       |
+| Connections | `connection.created`, `connection.updated`, `connection.deleted`, `connection.sync.started`, `connection.sync.completed`, `connection.sync.failed` |
+| Providers   | `provider.created`, `provider.updated`, `provider.deleted`                                               |
+
+## Deliveries
+
+Each delivery is a JSON `POST`:
+
+```json
+{
+  "deliveryId": "0199a6fa-…",
+  "event": "detection.completed",
+  "context": {
+    "webhookId": "0199a6f9-…",
+    "workspaceId": "0199a6f2-…",
+    "resourceId": "0199a6f4-…",
+    "resourceType": "detection",
+    "accountId": "0199a6f1-…"
+  },
+  "timestamp": "2026-11-28T10:00:00Z"
+}
+```
+
+`deliveryId` identifies the delivery and stays the same on every retry.
+`resourceId` is the ID of the thing the event is about. `resourceType`,
+`accountId` (who caused the event), and `metadata` are included when they
+apply. Fetch the resource from the API for its current state.
+
+These headers come with every delivery:
+
+| Header                 | Value                                                 |
+| ---------------------- | ----------------------------------------------------- |
+| `X-Webhook-Event`      | The event name.                                       |
+| `X-Webhook-Delivery-Id` | The delivery's ID, the same as `deliveryId`, and the same on every retry. |
+| `X-Webhook-Timestamp`  | When it was sent, in Unix seconds.                    |
+| `X-Webhook-Signature`  | `sha256=` followed by the signature, in hex.          |
+
+Reply with any `2xx` status within 30 seconds. Redirects aren't followed.
+
+## Verify signatures
+
+The signature is an HMAC-SHA256 of the timestamp, a `.`, and the raw request
+body, keyed with the webhook's secret. To check a delivery:
+
+1. Read the raw body before parsing it.
+2. Compute `HMAC-SHA256(secret, timestamp + "." + body)` and hex-encode it.
+3. Compare it with the value after `sha256=`, in constant time.
+4. Reject deliveries whose timestamp is more than five minutes old.
+
+<Tabs>
+  <TabItem label="TypeScript">
+
+    ```typescript
+    import { constructEventFromRequest } from "@nvisy/sdk/webhooks";
+
+    export async function POST(request: Request) {
+      const delivery = await constructEventFromRequest(request, {
+        secret: process.env.NVISY_WEBHOOK_SECRET!,
+      });
+      if (delivery.event === "detection.completed") {
+        // …
+      }
+      return new Response(null, { status: 204 });
+    }
+    ```
+
+    It throws `WebhookSignatureError` if the signature or timestamp doesn't
+    check out.
+
+  </TabItem>
+  <TabItem label="Python">
+
+    ```python
+    import hashlib
+    import hmac
+    import time
+
+    def verify(secret: str, body: bytes, timestamp: str, signature: str) -> bool:
+        if abs(time.time() - int(timestamp)) > 300:
+            return False
+        expected = hmac.new(
+            secret.encode(), timestamp.encode() + b"." + body, hashlib.sha256
+        ).hexdigest()
+        return hmac.compare_digest("sha256=" + expected, signature)
+    ```
+
+  </TabItem>
+  <TabItem label="Node.js">
+
+    ```javascript
+    import { createHmac, timingSafeEqual } from "node:crypto";
+
+    function verify(secret, rawBody, timestamp, signature) {
+      if (Math.abs(Date.now() / 1000 - Number(timestamp)) > 300) return false;
+      const expected =
+        "sha256=" + createHmac("sha256", secret).update(`${timestamp}.${rawBody}`).digest("hex");
+      return (
+        expected.length === signature.length &&
+        timingSafeEqual(Buffer.from(expected), Buffer.from(signature))
+      );
+    }
+    ```
+
+  </TabItem>
+</Tabs>
+
+## Failures and retries
+
+A delivery fails when your endpoint doesn't reply with `2xx` in time. Failed
+deliveries are retried a few times over the next several minutes, waiting
+longer each time. A `4xx` reply other than `408`, `425`, or `429` isn't retried, since
+trying again won't help.
+
+After 10 failures in a row, Nvisy suspends the webhook: its `status` becomes
+`suspended` and deliveries stop. Fix your endpoint, then turn it back on:
+
+```bash
+curl -X PATCH "$NVISY_API/workspaces/$WORKSPACE_ID/webhooks/$WEBHOOK_ID" \
+  -H "Authorization: Bearer $NVISY_API_TOKEN" \
+  -H "Content-Type: application/json" \
+  -d '{"status": "enabled"}'
+```
+
+This also resets the failure count. The webhook's `consecutiveFailures`,
+`lastSuccessAt`, and `lastFailureAt` show how deliveries are going.
+
+<Aside>
+  A delivery can arrive more than once, and deliveries can arrive out of
+  order. Drop a delivery whose `X-Webhook-Delivery-Id` you've already
+  processed, and fetch the resource rather than relying on the order of
+  events.
+</Aside>

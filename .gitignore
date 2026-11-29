@@ -31,3 +31,14 @@ logs/
 # Other
 .ignore*/
 LLM.md
+
+# Dependencies
+node_modules/
+
+# Astro
+.astro/
+.cache/
+
+# Claude
+.claude
+CLAUDE.md

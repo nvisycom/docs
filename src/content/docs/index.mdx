@@ -1,0 +1,31 @@
+---
+title: Welcome to Nvisy
+description: Find and remove sensitive information in documents, images, and audio.
+---
+
+import { Card, CardGroup } from "@/components/mdx";
+
+Nvisy finds personal and confidential information in your files, such as names, phone numbers, addresses and card numbers, and produces a redacted copy with it removed. It works on text documents, PDFs, office files, spreadsheets, images and audio.
+
+You can use Nvisy in the web app at [app.nvisy.com](https://app.nvisy.com), in the desktop app, over the API, or on your own servers.
+
+<CardGroup cols={3}>
+	<Card title="Quickstart" icon="rocket" href="/quickstart/">
+		Redact your first document in a few minutes.
+	</Card>
+	<Card title="Developers" icon="code" href="/developers/">
+		Detect and redact from your own code with the API and SDKs.
+	</Card>
+	<Card title="Self-hosting" icon="server" href="/self-hosting/">
+		Run Nvisy on your own infrastructure.
+	</Card>
+</CardGroup>
+
+## How it works
+
+1. **Upload** a document to a workspace.
+2. **Detect** sensitive information in it, using built-in labels or a policy.
+3. **Check the findings**: keep anything that was flagged by mistake and add anything that was missed.
+4. **Redact** to produce a new, redacted copy, and download it.
+
+Teams can add a [review](/reviews/) so someone signs off before a redacted copy is used. To learn the terms used throughout these docs, see [Key concepts](/concepts/).

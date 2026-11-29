@@ -1,0 +1,37 @@
+---
+title: Upload documents
+description: Add files to a workspace.
+---
+
+import { Steps } from "@astrojs/starlight/components";
+
+Uploading needs the Editor role or higher.
+
+<Steps>
+
+1. Open **Documents** and choose **Upload**.
+2. Drag files into the **Upload Documents** dialog, or click to browse. You can add several at once.
+3. Choose **Upload**.
+
+</Steps>
+
+You can also drop files anywhere on the **Documents** page.
+
+Each file can be up to 500 MiB, or less if your workspace sets a lower limit; the dialog shows the limit. Files in a format Nvisy can't read are refused. See [Supported formats](/documents/formats/).
+
+To bring in files from cloud storage instead, see [Import and export](/documents/import-export/).
+
+## Manage documents
+
+Open a document's menu in **Documents** to:
+
+- **Open in Studio** to [run a detection](/redaction/detect/).
+- **Edit** to rename it.
+- **Download** it. Reviewers can download redacted documents only.
+- **Export** it to a connected cloud drive. For storage buckets, see [Sync a storage bucket](/documents/import-export/#sync-a-storage-bucket).
+- **Assign** it for [review](/reviews/).
+- **Delete** it.
+
+Select several documents to delete them together. Deleting a document is permanent, and once a document is deleted it can't be redacted again.
+
+Use the search box and the **Format** filter to find documents. Each document is marked **Original** or **Redacted**.

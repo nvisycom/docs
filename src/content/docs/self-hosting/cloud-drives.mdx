@@ -1,0 +1,81 @@
+---
+title: Cloud drive integrations
+description: Let workspaces connect Google Drive, OneDrive, Dropbox, and Box.
+---
+
+import { Aside, Steps } from "@astrojs/starlight/components";
+
+Workspaces can import files from cloud drives and export redacted files back.
+Each drive needs an OAuth app that you register with the provider. A drive
+without one shows as **Not configured** under **Integrations** in the app.
+
+Storage buckets (Amazon S3, Azure Blob Storage, Google Cloud Storage) need no
+setup on the server: people enter their own credentials when they connect one.
+
+## Set up the callback
+
+Every provider redirects to the same callback on your server. The examples
+assume the API is at `https://nvisy.example.com/api/`.
+
+<Steps>
+
+1. Choose the callback URL and register it with each provider below:
+
+   ```text
+   https://nvisy.example.com/api/connections/oauth/callback
+   ```
+
+2. Set it on the server, along with the web app page to return to afterwards:
+
+   ```bash
+   FILE_SERVICE_OAUTH_REDIRECT_URI=https://nvisy.example.com/api/connections/oauth/callback
+   FILE_SERVICE_POST_AUTH_REDIRECT_URI=https://nvisy.example.com/w/{workspaceHandle}/integrations
+   ```
+
+   The server replaces `{workspaceHandle}` and adds `?connection=success` or
+   `?connection=error`. Without a return page, the callback shows a plain
+   result page instead.
+
+3. Add the client ID and secret for each provider you want. A provider is
+   turned on once both are set.
+
+</Steps>
+
+## Providers
+
+| Provider | Variables | What to register |
+| --- | --- | --- |
+| Google Drive | `GOOGLE_DRIVE_CLIENT_ID`, `GOOGLE_DRIVE_CLIENT_SECRET` | A Google Cloud OAuth client of type **Web application**, with the Drive API enabled. Nvisy asks for the `drive.file` scope, so it sees only files people pick or that Nvisy creates. |
+| OneDrive | `ONEDRIVE_CLIENT_ID`, `ONEDRIVE_CLIENT_SECRET` | A Microsoft Entra app that allows any organizational directory and personal accounts, with the Graph permissions `Files.ReadWrite` and `offline_access`. |
+| Dropbox | `DROPBOX_CLIENT_ID`, `DROPBOX_CLIENT_SECRET` | A Dropbox app with the scopes `account_info.read`, `files.metadata.read`, `files.content.read`, and `files.content.write`. |
+| Box | `BOX_CLIENT_ID`, `BOX_CLIENT_SECRET` | A Box custom app using user authentication (OAuth 2.0). Box takes scopes from the app's settings: allow reading and writing files. |
+
+These settings are separate from the Google and Microsoft settings for
+[sign-in](/self-hosting/sign-in/), and each needs its own redirect URI.
+
+<Aside>
+The web app's Dropbox file picker also needs the Dropbox app key at build
+time. Build the web app with `NUXT_PUBLIC_DROPBOX_APP_KEY` set to the same
+app's key.
+</Aside>
+
+## Limits on user-supplied endpoints
+
+People can point a storage bucket connection at a custom endpoint, for example
+a MinIO server. `CONNECTION_ENDPOINT_POLICY` controls what's allowed:
+
+- `permissive` (default): HTTPS to any host, and plain HTTP only to loopback.
+- `strict`: HTTPS only, and the host must resolve to public addresses.
+
+Use `strict` if people you don't fully trust can create connections, so they
+can't reach services on your internal network.
+
+## Sync settings
+
+| Variable | Default | Description |
+| --- | --- | --- |
+| `CONNECTION_SYNC_IMPORT_CONCURRENCY` | `4` | Files imported at once in one sync. |
+| `CONNECTION_SYNC_EXPORT_CONCURRENCY` | `4` | Files exported at once in one sync. |
+
+To see which drives the server has turned on, call
+[`GET /capabilities/connectors`](/developers/api-reference/operations/capabilitiesconnectors/).

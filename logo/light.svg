@@ -1,8 +1,0 @@
-<svg width="104" height="24" viewBox="0 0 104 24" fill="none" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="nvisy">
-  <g fill="#18181b">
-    <rect x="2.4" y="4.08" width="19.2" height="3.12" rx="1.56"/>
-    <rect x="2.4" y="10.56" width="19.2" height="3.12" rx="1.56"/>
-    <rect x="2.4" y="17.04" width="12" height="3.12" rx="1.56"/>
-  </g>
-  <text x="32" y="18.4" fill="#18181b" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Inter, Helvetica, Arial, sans-serif" font-size="22" font-weight="600" letter-spacing="-0.5">nvisy</text>
-</svg>

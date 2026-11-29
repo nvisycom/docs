@@ -1,0 +1,83 @@
+---
+import { Icon as StarlightIcon } from "@astrojs/starlight/components";
+import {
+	Book,
+	Brain,
+	Cloud,
+	Code,
+	Database,
+	Download,
+	File,
+	FileSearch,
+	Headset,
+	Image,
+	Key,
+	Lightbulb,
+	ListChecks,
+	Lock,
+	Mail,
+	Microchip,
+	Phone,
+	Plug,
+	Regex,
+	Rocket,
+	Server,
+	Settings,
+	ShieldCheck,
+	Workflow,
+	Wrench,
+} from "@lucide/astro";
+
+/**
+ * Resolves a card's `icon` name. Generic glyphs come from Lucide, the set
+ * nvisy.com uses; brand marks, which Lucide does not carry, from Starlight.
+ */
+export interface Props {
+	name: string;
+}
+
+const lucide = {
+	book: Book,
+	brain: Brain,
+	cloud: Cloud,
+	code: Code,
+	database: Database,
+	download: Download,
+	envelope: Mail,
+	file: File,
+	"file-magnifying-glass": FileSearch,
+	gear: Settings,
+	headset: Headset,
+	image: Image,
+	key: Key,
+	lightbulb: Lightbulb,
+	"list-timeline": ListChecks,
+	lock: Lock,
+	microchip: Microchip,
+	phone: Phone,
+	plug: Plug,
+	regex: Regex,
+	rocket: Rocket,
+	server: Server,
+	"shield-check": ShieldCheck,
+	workflow: Workflow,
+	wrench: Wrench,
+} as const;
+
+const brand = {
+	github: "github",
+	typescript: "seti:typescript",
+	npm: "seti:npm",
+	python: "seti:python",
+	rust: "seti:rust",
+} as const;
+
+const { name } = Astro.props;
+const Glyph = lucide[name as keyof typeof lucide];
+const brandName = brand[name as keyof typeof brand];
+if (!Glyph && !brandName) {
+	throw new Error(`Unknown card icon "${name}". Add it to CardIcon.astro.`);
+}
+---
+
+{Glyph ? <Glyph size={18} stroke-width={1.75} aria-hidden="true" /> : <StarlightIcon name={brandName!} size="1.125rem" />}

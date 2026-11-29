@@ -1,0 +1,65 @@
+{
+	"$schema": "https://biomejs.dev/schemas/2.6.9/schema.json",
+	"root": true,
+	"vcs": {
+		"enabled": true,
+		"clientKind": "git",
+		"useIgnoreFile": true
+	},
+	"files": {
+		"ignoreUnknown": false,
+		"includes": [
+			"**",
+			"!**/node_modules",
+			"!**/dist",
+			"!**/build",
+			"!**/.nuxt",
+			"!**/.nitro",
+			"!**/.output",
+			"!**/.astro",
+			"!output",
+			"!openapi.json"
+		]
+	},
+	"formatter": {
+		"enabled": true,
+		"indentStyle": "tab"
+	},
+	"assist": { "actions": { "source": { "organizeImports": "off" } } },
+	"linter": {
+		"enabled": true,
+		"includes": ["src/**", "!.astro", "!dist", "!src/assets/**/*.svg"],
+		"rules": {
+			"preset": "recommended",
+			"suspicious": {
+				"noUnknownAtRules": "off",
+				"noExplicitAny": "off"
+			},
+			"correctness": {
+				"noUnusedVariables": "off",
+				"noUnusedImports": "off"
+			},
+			"complexity": {
+				"noImportantStyles": "off"
+			},
+			"style": {
+				"preset": "recommended",
+				"noDescendingSpecificity": "off"
+			}
+		}
+	},
+	"javascript": {
+		"formatter": {
+			"quoteStyle": "double"
+		}
+	},
+	"css": {
+		"parser": { "tailwindDirectives": true },
+		"formatter": {
+			"quoteStyle": "double"
+		}
+	},
+	"markdown": {
+		"formatter": { "enabled": false }
+	}
+}

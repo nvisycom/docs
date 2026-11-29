@@ -1,0 +1,191 @@
+---
+title: Install with Docker Compose
+description: Start the full stack on one machine.
+---
+
+import { Aside, Steps } from "@astrojs/starlight/components";
+
+The server repository ships a production Compose file that runs the server,
+PostgreSQL, NATS, RustFS (storage), and the optional inference services on a
+private network.
+
+## Install
+
+<Steps>
+
+1. **Get the Compose files.**
+
+   ```bash
+   git clone https://github.com/nvisycom/server.git
+   cd server/docker
+   ```
+
+   Run every command below from `docker/`, and always pass
+   `-f compose.prod.yaml`. Without it, Compose starts the development stack.
+
+2. **Choose which models to run.** Each inference service is a Compose
+   profile: `ner`, `ocr`, and `stt`. List the ones you want, or leave it empty
+   to run only pattern-based detection.
+
+   ```bash
+   export COMPOSE_PROFILES=ner,ocr,stt
+   ```
+
+3. **Create the config folder.** The server reads its keys and engine config
+   from `docker/config/`, mounted read-only at `/etc/nvisy`. Set
+   `NVISY_CONFIG_DIR` to use a different folder.
+
+   ```bash
+   umask 077   # keep the keys readable by their owner only
+   mkdir -p config
+   openssl genpkey -algorithm ed25519 -out config/private.pem
+   openssl pkey -in config/private.pem -pubout -out config/public.pem
+   head -c 32 /dev/urandom > config/encryption.key
+   cp engine.example.toml config/engine.toml
+   sudo chown -R 1000:1000 config
+   ```
+
+   Edit `config/engine.toml` now, before the first start: delete the entries
+   for any model you left out in step 2. See
+   [Detection engine](/self-hosting/engine/).
+
+4. **Create `docker/.env`** with the values Compose requires.
+
+   ```bash title="docker/.env"
+   VERSION=<release>
+   COMPOSE_PROFILES=ner,ocr,stt
+   POSTGRES_PASSWORD=<random>
+   NATS_TOKEN=<random>
+   S3_ACCESS_KEY_ID=<random>
+   S3_SECRET_ACCESS_KEY=<random>
+   CORS_ORIGINS=https://nvisy.example.com
+   ```
+
+   Set `VERSION` to a version from the
+   [releases page](https://github.com/nvisycom/server/releases), without the
+   leading `v`. There is no `latest` tag for prereleases, so always pin one.
+
+   <Aside type="caution">
+   Don't copy the repository's `.env.example` here. Its key paths point at the
+   working directory and would override the `/etc/nvisy` defaults.
+   </Aside>
+
+5. **Start the stack.**
+
+   ```bash
+   docker compose -f compose.prod.yaml up -d
+   ```
+
+   The first start downloads each chosen model into a volume, which can take a
+   while. The server waits for the database, NATS, storage, and every chosen
+   model to be ready before it starts.
+
+6. **Check that it's up.**
+
+   ```bash
+   curl http://localhost:8080/health/ready
+   ```
+
+   A healthy server answers `200` with `"status": "healthy"` and one entry per
+   dependency. See [Health checks](/self-hosting/operations/#health-checks).
+
+</Steps>
+
+## Put HTTPS in front
+
+Session cookies are sent only over HTTPS, so run a reverse proxy in front of
+the server. Serve the web app and the API from the **same origin**, with the
+API under a path such as `/api/`. That keeps browser sign-in simple, needs no
+cross-origin cookies, and is what the [desktop app](/self-hosting/desktop/)
+expects.
+
+This [Caddy](https://caddyserver.com) config serves the web app at the root and
+forwards `/api/` to the server, stripping the prefix:
+
+```text title="Caddyfile"
+nvisy.example.com {
+	handle_path /api/* {
+		reverse_proxy localhost:8080
+	}
+	handle {
+		root * /srv/nvisy-web
+		try_files {path} /index.html
+		file_server
+	}
+}
+```
+
+Behind a proxy, tell the server where to read the caller's IP, or every
+activity record shows the proxy's address. Set `CLIENT_IP_SOURCE` (for example
+to `RightmostXForwardedFor`) in `docker/.env`.
+
+### Build the web app
+
+The web app is a static site built from
+[nvisycom/studio](https://github.com/nvisycom/studio). Build the self-hosted
+edition with the API path you chose, then copy `output/` to the folder your
+proxy serves:
+
+```bash
+git clone https://github.com/nvisycom/studio.git
+cd studio
+make install
+NUXT_PUBLIC_NVISY_API_URL=/api/ make build
+```
+
+## Set more options
+
+The production Compose file passes the core settings to the server, plus
+`CLIENT_IP_SOURCE`, `COOKIE_SECURE`, and `SIGNUP_ENABLED`, which you can set in
+`docker/.env`. To set anything else from the
+[configuration reference](/self-hosting/configuration/), such as sign-in
+providers or cloud drive apps, add an override file and pass it after the main
+one:
+
+```yaml title="docker/compose.prod.override.yaml"
+services:
+  server:
+    environment:
+      OIDC_ALLOWED_REDIRECT_ORIGINS: https://nvisy.example.com
+      DESKTOP_ALLOWED_REDIRECT_SCHEMES: nvisy
+```
+
+```bash
+docker compose -f compose.prod.yaml -f compose.prod.override.yaml up -d
+```
+
+Pass both files to every later command too (`up`, `pull`, `restart`, `logs`).
+A command with only `compose.prod.yaml` recreates the server without your
+override settings.
+
+Values in the override can reference `docker/.env` the same way the main file
+does, for example `GOOGLE_CLIENT_SECRET: ${GOOGLE_CLIENT_SECRET}`.
+
+PostgreSQL, NATS, and the object store publish no host ports: only the server
+reaches them, over Compose's private network. To inspect one, use
+`docker compose exec` or an SSH tunnel.
+
+## Create the first account
+
+Open the web app and sign up. There is no built-in administrator: the person
+who creates a workspace becomes its owner, and owners invite everyone else.
+
+<Aside type="caution">
+Sign-up is open to anyone who can reach the server until you close it. Once
+your team has accounts, set `SIGNUP_ENABLED=false` in `docker/.env` and restart
+the server. This stops both password sign-up and the first Google or Microsoft
+sign-in from creating new accounts; existing accounts still sign in either way.
+</Aside>
+
+## Change settings later
+
+The server reads `engine.toml` and its environment only at startup. After you
+change them, or `COMPOSE_PROFILES`, apply and restart:
+
+```bash
+docker compose -f compose.prod.yaml up -d
+docker compose -f compose.prod.yaml restart server
+```
+
+If you use an [override file](#set-more-options), add
+`-f compose.prod.override.yaml` after `-f compose.prod.yaml` in both commands.

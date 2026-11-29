@@ -1,0 +1,58 @@
+---
+title: Requirements
+description: What the server needs to run.
+---
+
+import { Aside } from "@astrojs/starlight/components";
+
+## Services
+
+| Service | Version | Notes |
+| --- | --- | --- |
+| PostgreSQL | 18 or later | Uses the `pgcrypto` and `pg_trgm` extensions, which ship with the standard image. The server creates them and runs its migrations on start. |
+| NATS | 2.10 or later | JetStream must be enabled. The bundled config allows 1 GB of memory storage, 10 GB of file storage, and 8 MB messages. |
+| S3-compatible storage | — | AWS S3, MinIO, Cloudflare R2, RustFS, or similar. The bucket must exist before the server starts. |
+
+The [Docker Compose setup](/self-hosting/install/) runs all three for you:
+`postgres:18`, `nats:2.14.2-alpine`, and RustFS as the storage service, with a
+one-off container that creates the bucket.
+
+## The server
+
+- **Docker:** the image is `ghcr.io/nvisycom/server`, built for `amd64` and
+  `arm64`. It runs as a non-root user with UID 1000.
+- **Binaries:** each [release](https://github.com/nvisycom/server/releases)
+  also ships `nvisy-cli` for Linux (x86-64), macOS (Intel and Apple silicon),
+  and Windows (x86-64).
+- **HTTPS:** the server speaks plain HTTP. Put a reverse proxy or load balancer
+  in front of it to terminate TLS. Session cookies are HTTPS-only by default.
+
+## Key files
+
+The server reads three files at startup. Generate them once and keep them safe:
+see [Keys](/self-hosting/operations/#keys).
+
+| File | What it is |
+| --- | --- |
+| `private.pem` | Ed25519 private key that signs session and API tokens |
+| `public.pem` | The matching public key, used to verify them |
+| `encryption.key` | 32 random bytes: the master key every workspace key is derived from |
+
+<Aside type="danger">
+Losing `encryption.key` makes every stored document, audit, and secret
+unreadable. There is no recovery.
+</Aside>
+
+## Inference services (optional)
+
+Each runs as its own container, downloads its model on first start, and then
+works offline.
+
+| Service | Model (default) | Used for |
+| --- | --- | --- |
+| `ner` | GLiNER2 (`fastino/gliner2-privacy-filter-PII-multi`) | Names, organizations, and other free-form entities in text |
+| `ocr` | OnnxTR (`db_resnet50` with a multilingual parseq recognizer) | Text in images and scanned pages |
+| `stt` | faster-whisper (`large-v3-turbo`) | Transcribing audio |
+
+All three run on CPU by default. Allow disk space for each model cache: the
+caches live in Docker volumes and are reused on later starts.

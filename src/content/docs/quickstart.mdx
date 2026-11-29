@@ -1,0 +1,46 @@
+---
+title: Quickstart
+description: Redact your first document in a few minutes.
+---
+
+import { Aside, Steps } from "@astrojs/starlight/components";
+
+This guide takes one document from upload to a redacted copy in the web app.
+
+<Steps>
+
+1. **Sign in or create an account**
+
+   Go to [app.nvisy.com](https://app.nvisy.com) and sign in with Google, Microsoft, or your email or username. To create an account, choose **Sign up**, then enter a **Username**, **Email** and **Password**.
+
+2. **Create a workspace**
+
+   Choose **Add Workspace** in the workspace switcher at the top of the sidebar. Enter a **Workspace Name** and choose **Create Workspace**. See [Create a workspace](/workspaces/create/) for the other options.
+
+3. **Upload a document**
+
+   Open **Documents** and choose **Upload**. Drag a file into the dialog, or click to browse, then choose **Upload**. See [Supported formats](/documents/formats/) for the file types you can use.
+
+4. **Run a detection**
+
+   Open the document's menu and choose **Open in Studio**. In the **Detect** tab, leave **Labels** selected, tick the kinds of information you want to find, and choose **Run detection**.
+
+5. **Check the findings**
+
+   When the detection finishes, the **Audit** tab lists everything it found, grouped by category. Untick anything that shouldn't be redacted. To add something that was missed, select it in the document and choose a label.
+
+6. **Redact and download**
+
+   Choose **Apply redaction**, then **Download redacted file**. The redacted copy is also saved in **Documents**.
+
+</Steps>
+
+<Aside type="caution">
+By default a workspace keeps documents and findings for 24 hours only, then deletes their contents. Download what you need, or change this in [Workspace settings](/workspaces/settings/#retention).
+</Aside>
+
+## Next steps
+
+- Use a [policy](/policies/) to apply the same rules to every document.
+- [Invite your team](/workspaces/members/) and choose what each person can do.
+- Ask a colleague to [review](/reviews/) a redaction before it's shared.

@@ -1,0 +1,121 @@
+---
+title: TypeScript SDK
+description: Install and use @nvisy/sdk.
+---
+
+import { Aside } from "@astrojs/starlight/components";
+
+`@nvisy/sdk` is a typed client for the REST API. It runs anywhere with a
+standard `fetch`: Node.js 24 or later, browsers, Deno, Bun, and edge
+runtimes. It's ESM only.
+
+```bash
+npm install @nvisy/sdk
+```
+
+## Configure
+
+```typescript
+import { Nvisy } from "@nvisy/sdk";
+
+const nvisy = new Nvisy({ apiToken: process.env.NVISY_API_TOKEN! });
+```
+
+| Option        | Default                  | Description                                        |
+| ------------- | ------------------------ | -------------------------------------------------- |
+| `apiToken`    |                          | An API token, sent as a bearer token.              |
+| `session`     |                          | `true` to use the browser's session cookie instead of a token. |
+| `baseUrl`     | `https://api.nvisy.com`  | Your server's address, if you self-host.           |
+| `headers`     |                          | Extra headers for every request.                   |
+| `userAgent`   |                          | A custom `User-Agent`.                             |
+| `withLogging` | `false`                  | Log requests and responses.                        |
+| `fetch`       | `globalThis.fetch`       | A custom `fetch` implementation.                   |
+
+The SDK doesn't retry or time out requests on its own.
+
+## Example
+
+Upload a file, run a policy over it, wait, and download the redacted copy.
+This needs the next SDK release; see [What's not covered yet](#whats-not-covered-yet).
+
+```typescript
+import { readFile, writeFile } from "node:fs/promises";
+import { Nvisy } from "@nvisy/sdk";
+
+const nvisy = new Nvisy({ apiToken: process.env.NVISY_API_TOKEN! });
+const workspaceId = "…";
+const policyId = "…";
+
+const file = new File([await readFile("note.txt")], "note.txt");
+const [document] = await nvisy.documents.uploadDocuments(workspaceId, file);
+
+const detection = await nvisy.detections.createDetection(workspaceId, {
+  documentId: document.id,
+  source: "policies",
+  policyIds: [policyId],
+});
+
+for await (const event of nvisy.detections.streamEvents(workspaceId, detection.id)) {
+  if (event.status === "failed") throw new Error("Detection failed");
+}
+
+const redaction = await nvisy.detections.createRedaction(workspaceId, detection.id);
+const output = await nvisy.documents.downloadDocument(workspaceId, redaction.outputDocumentId!);
+await writeFile("note.redacted.txt", Buffer.from(await output.arrayBuffer()));
+```
+
+Services follow the API: `nvisy.workspaces`, `nvisy.documents`,
+`nvisy.detections`, `nvisy.redactions`, `nvisy.policies`, `nvisy.reviews`,
+`nvisy.webhooks`, `nvisy.members`, and so on. List methods take `limit` and
+`after` and return a page with `items` and `nextCursor`.
+
+## Errors
+
+A failed request throws `NvisyApiError`, with the API's `name` and `message`
+and the HTTP `statusCode`:
+
+```typescript
+import { NvisyApiError } from "@nvisy/sdk";
+
+try {
+  await nvisy.detections.getAnalysis(workspaceId, detectionId);
+} catch (error) {
+  if (error instanceof NvisyApiError && error.statusCode === 409) {
+    // Not complete yet: try again later.
+  } else {
+    throw error;
+  }
+}
+```
+
+`isClientError()`, `isServerError()`, and `isRetryable()` help you decide
+what to do.
+
+## Webhooks
+
+`@nvisy/sdk/webhooks` verifies webhook signatures. See
+[Verify signatures](/developers/guides/webhooks/#verify-signatures).
+
+## What's not covered yet
+
+<Aside type="caution">
+  The current release, 0.63.0, was built against an older version of the API.
+  Until the next release:
+
+  - Starting a detection now needs a `source` field (`"policies"` or
+    `"labels"`), which the 0.63.0 types don't have, so `createDetection`
+    fails with `400`. With 0.63.0, add `source` and cast the request body
+    until the types catch up.
+  - `createRedaction` can't send a key, so policies that use `encrypt` or
+    `hmac_hash` can't be redacted from the SDK.
+  - There's no method for `GET /capabilities/formats`, and no way to send an
+    `Idempotency-Key`.
+  - Some redaction method names in the types are out of date: text `erase` is
+    now `remove`, image `erase` and `blackbox` are now `cover`, and audio
+    `erase` and `silence` are now `remove` and `cover`.
+</Aside>
+
+For anything the services don't cover, `nvisy.api` is the underlying
+[openapi-fetch](https://openapi-ts.dev/openapi-fetch/) client, which can call
+any endpoint. See the [API reference](/developers/api-reference/) for every
+endpoint.

@@ -1,0 +1,45 @@
+---
+title: Self-hosting
+description: Run Nvisy on your own infrastructure.
+---
+
+You can run the whole Nvisy stack yourself: the API server, the detection
+models, and the web app your team signs in to. Documents, findings, and
+redacted output then stay on machines you control.
+
+## What you run
+
+| Component | What it does | Required |
+| --- | --- | --- |
+| **Server** (`nvisy-cli`) | The API, plus every background job: detections, connection syncs, webhook delivery, retention cleanup | Yes |
+| **PostgreSQL** | Accounts, workspaces, policies, findings metadata, activity | Yes |
+| **NATS** with JetStream | Job queues and live status updates | Yes |
+| **S3-compatible storage** | Encrypted document bytes, audits, redacted output, avatars | Yes |
+| **Inference services** | Named-entity recognition, text recognition (OCR), and speech-to-text | No |
+| **Web app** | The browser app people use, built from [nvisycom/studio](https://github.com/nvisycom/studio) | For browser access |
+
+The server is one process. It links the detection engine in directly, so
+pattern-based detection (emails, phone numbers, card numbers, and so on) works
+with no inference services at all. Add the inference services to find names
+and other free-form entities, read text in images and scans, and transcribe
+audio. See [Detection engine](/self-hosting/engine/).
+
+## How data is stored
+
+- **File contents are encrypted by the server** before they reach storage,
+  with a key derived per workspace from one master key. The storage service
+  only ever sees ciphertext.
+- **Everything else** (database rows, queue state, backups) is protected by
+  encrypting the disks those services use.
+- **Retention is set per workspace** in the app. The server deletes expired
+  data on an hourly schedule. See [Operations](/self-hosting/operations/).
+
+## Get started
+
+1. Check the [requirements](/self-hosting/requirements/).
+2. [Install with Docker Compose](/self-hosting/install/).
+3. Turn on what you need: [sign-in providers](/self-hosting/sign-in/),
+   [cloud drive integrations](/self-hosting/cloud-drives/), and the
+   [desktop app](/self-hosting/desktop/).
+
+Every setting is listed in the [configuration reference](/self-hosting/configuration/).

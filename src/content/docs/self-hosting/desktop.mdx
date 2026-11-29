@@ -1,0 +1,65 @@
+---
+title: Desktop app with your server
+description: Point the desktop app at a self-hosted server.
+---
+
+import { Aside, Steps } from "@astrojs/starlight/components";
+
+The desktop app connects to Nvisy Cloud by default. People can point it at
+your server instead. Sign-in happens in their browser, on your web app, which
+then hands a token back to the desktop app.
+
+## Requirements
+
+- **The web app and the API on one origin.** When someone enters
+  `https://nvisy.example.com/api/` as the server, the desktop app opens
+  `https://nvisy.example.com/auth/login` in the browser. Serve the web app at
+  the root of the origin the API lives on, as in
+  [Install](/self-hosting/install/#put-https-in-front).
+- **HTTPS.** A server address without a scheme is treated as `https://`.
+  Plain HTTP works only for `localhost`.
+- **The desktop URL scheme allowed.** The browser returns the token to
+  `nvisy://auth/callback`, which the server refuses unless the scheme is
+  listed.
+
+## Set up the server
+
+<Steps>
+
+1. Allow the desktop app's scheme:
+
+   ```bash
+   DESKTOP_ALLOWED_REDIRECT_SCHEMES=nvisy
+   ```
+
+2. If you use Google or Microsoft sign-in, make sure the web app's origin is in
+   `OIDC_ALLOWED_REDIRECT_ORIGINS`. See [Sign-in providers](/self-hosting/sign-in/).
+
+3. Restart the server.
+
+</Steps>
+
+The desktop app calls the API from its own process, not from a web page, so it
+needs no CORS settings.
+
+## Connect the desktop app
+
+<Steps>
+
+1. On the sign-in screen, enter the server address, for example
+   `https://nvisy.example.com/api/`, and select **Check**.
+
+2. Select **Sign in with your browser** and finish signing in there.
+
+3. The browser hands back to the desktop app, which stores its token in the
+   operating system's keychain.
+
+</Steps>
+
+Desktop tokens last one year. Each account keeps at most 10: signing in on
+another device past that removes the oldest.
+
+<Aside>
+The desktop app also works with no server at all, on folders on the computer.
+See [Desktop app](/more/desktop/).
+</Aside>

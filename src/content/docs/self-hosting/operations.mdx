@@ -1,0 +1,141 @@
+---
+title: Operations
+description: Health checks, upgrades, backups, and keys.
+---
+
+import { Aside, Steps } from "@astrojs/starlight/components";
+
+## Health checks
+
+| Endpoint | Checks | Answers |
+| --- | --- | --- |
+| `GET /health/live` | Nothing: only that the process responds | Always `200`. Use it as a liveness probe. |
+| `GET /health/ready` | PostgreSQL, NATS, storage, and webhook delivery | `200` when healthy or degraded, `503` when unhealthy. Use it as a readiness probe. `GET /health` is the same. |
+
+The readiness body reports each dependency:
+
+```json
+{
+  "status": "healthy",
+  "checks": [
+    { "name": "postgres", "status": "healthy" },
+    { "name": "nats", "status": "healthy" },
+    { "name": "s3", "status": "healthy" },
+    { "name": "webhook", "status": "healthy" }
+  ],
+  "timestamp": "2026-11-29T09:00:00Z"
+}
+```
+
+The overall status is the worst of the checks. The server needs every one of
+these dependencies, so if any is `unhealthy` the server is too, and
+`/health/ready` answers `503`. A check that is `degraded` (still working, with
+issues) makes the server `degraded`, which still answers `200`. Results are cached for
+`HEALTH_CACHE_DURATION` (30 seconds by default), so polling often is cheap.
+
+The Docker image checks `/health/ready` itself every 30 seconds.
+
+## Logs
+
+The server logs to standard output. Set the level with `RUST_LOG`, for example
+`RUST_LOG=info,nvisy_server=debug`. There is no metrics endpoint.
+
+## Keys
+
+The server needs three key files. Generate them once, for a new deployment
+only:
+
+```bash
+umask 077   # keep the keys readable by their owner only
+openssl genpkey -algorithm ed25519 -out private.pem
+openssl pkey -in private.pem -pubout -out public.pem
+head -c 32 /dev/urandom > encryption.key
+```
+
+- `private.pem` and `public.pem` sign and verify sessions and API tokens.
+  Replacing them signs everyone out and invalidates every API and desktop
+  token.
+- `encryption.key` is the master key. Every workspace's key is derived from
+  it, and every stored file, audit, connection credential, and webhook secret
+  is encrypted under one of those.
+
+<Aside type="danger">
+Never regenerate `encryption.key` on an existing deployment. Data written with
+the old key can't be decrypted with a new one, and there is no recovery. Back
+it up with the database.
+</Aside>
+
+## Backups
+
+Back up all of these together, from the same point in time:
+
+| What | Holds |
+| --- | --- |
+| PostgreSQL | Accounts, workspaces, policies, reviews, activity, and what each file is |
+| The storage bucket | The encrypted file contents, audits, and redacted output |
+| The key files | Needed to read anything in the bucket and to keep tokens valid |
+
+NATS holds job queues and short-lived state. Back up its volume if you want
+in-flight jobs to survive a restore; otherwise a fresh NATS is enough.
+
+Store backups of `encryption.key` separately from the data backups. Anyone
+with both can read every document.
+
+### Encrypt the disks
+
+The server encrypts file contents itself, but database rows, queue state, and
+backups are stored as they are. Put the PostgreSQL, NATS, and storage volumes
+on encrypted disks: an encrypted cloud volume, or a LUKS partition on your own
+hardware.
+
+## Upgrades
+
+<Steps>
+
+1. Back up PostgreSQL, the bucket, and the key files.
+
+2. Set `VERSION` in `docker/.env` to the new release.
+
+3. Pull and restart:
+
+   ```bash
+   docker compose -f compose.prod.yaml pull server
+   docker compose -f compose.prod.yaml up -d
+   ```
+
+   If you use an [override file](/self-hosting/install/#set-more-options),
+   add `-f compose.prod.override.yaml` after `-f compose.prod.yaml` in both.
+
+</Steps>
+
+The server applies database migrations automatically when it starts. They
+can't be undone by the server, so to roll back, restore the backup and start
+the previous version.
+
+Read the [release notes](https://github.com/nvisycom/server/releases) before
+upgrading. Releases are prereleases for now and may change configuration.
+
+## Data retention
+
+Each workspace sets its own retention in **Settings** in the app. The server
+enforces it:
+
+- Data set to **ephemeral** is kept for 24 hours, long enough to detect,
+  review, redact, and download.
+- Other data is kept for the number of days set, up to 365. Nothing is kept
+  forever.
+- A cleanup job runs every hour and deletes what has expired.
+
+A deleted workspace is kept for `WORKSPACE_PURGE_GRACE` (30 days by default),
+then its data is removed.
+
+## Startup
+
+On start, the server loads its keys, connects to PostgreSQL and runs
+migrations, connects to NATS and storage, sets up its queues, and loads the
+engine config. If any step fails, it logs the error and exits with a non-zero
+code, so check the logs first when it won't start:
+
+```bash
+docker compose -f compose.prod.yaml logs server
+```

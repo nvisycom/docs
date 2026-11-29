@@ -1,0 +1,122 @@
+---
+import Search from "@astrojs/starlight/components/Search.astro";
+import SiteTitle from "@astrojs/starlight/components/SiteTitle.astro";
+import Breadcrumbs from "../Breadcrumbs.astro";
+import CopyPage from "../CopyPage.astro";
+import ThemeSelect from "./ThemeSelect.astro";
+
+/**
+ * The header, laid out after linear.app/docs. On desktop its first column is
+ * exactly as wide as the sidebar and shares its right border, so the logo
+ * and search read as the top of the sidebar; the rest is a slim bar with the
+ * page's breadcrumbs and actions. On mobile it is the logo and search, with
+ * the menu toggle Starlight places beside it.
+ */
+---
+
+<div class="nv-header">
+	<div class="nv-brand">
+		<SiteTitle />
+		<span class="nv-brand-divider" aria-hidden="true"></span>
+		<span class="nv-brand-label">Docs</span>
+		<div class="nv-search print:hidden"><Search /></div>
+	</div>
+	<div class="nv-bar print:hidden">
+		<Breadcrumbs />
+		<div class="nv-actions">
+			<CopyPage />
+			<ThemeSelect />
+			<a class="nv-app-pill" href="https://app.nvisy.com">Open App</a>
+		</div>
+	</div>
+</div>
+
+<style>
+	.nv-header {
+		display: flex;
+		align-items: center;
+		height: 100%;
+	}
+	.nv-brand {
+		display: flex;
+		align-items: center;
+		gap: 0.75rem;
+		flex: 1;
+		min-width: 0;
+	}
+	.nv-brand-divider {
+		width: 1px;
+		height: 1.25rem;
+		background: var(--sl-color-gray-5);
+	}
+	.nv-brand-label {
+		color: var(--sl-color-white);
+		font-size: var(--sl-text-base);
+		font-weight: 500;
+	}
+	.nv-search {
+		margin-inline-start: auto;
+	}
+	.nv-bar {
+		display: none;
+	}
+
+	/* The search trigger as a round icon button, as on Linear. */
+	.nv-search :global(button[data-open-modal]) {
+		justify-content: center;
+		width: 2rem;
+		height: 2rem;
+		padding: 0;
+		border: 1px solid var(--sl-color-hairline);
+		border-radius: 999px;
+		background: transparent;
+		color: var(--sl-color-gray-3);
+		max-width: none;
+	}
+	.nv-search :global(button[data-open-modal]:hover) {
+		color: var(--sl-color-white);
+		border-color: var(--sl-color-gray-5);
+	}
+	.nv-search :global(button[data-open-modal] > :not(svg)) {
+		display: none !important;
+	}
+
+	@media (min-width: 50rem) {
+		.nv-brand {
+			flex: none;
+			width: var(--sl-sidebar-width);
+			height: 100%;
+			padding-inline: var(--sl-sidebar-pad-x) 0.875rem;
+			border-inline-end: 1px solid var(--sl-color-hairline);
+		}
+		.nv-bar {
+			display: flex;
+			align-items: center;
+			justify-content: space-between;
+			gap: 1rem;
+			flex: 1;
+			min-width: 0;
+			padding-inline: 1.5rem 1rem;
+		}
+		.nv-actions {
+			display: flex;
+			align-items: center;
+			gap: 0.5rem;
+		}
+	}
+
+	.nv-app-pill {
+		padding: 0.3125rem 0.875rem;
+		border-radius: 999px;
+		background-color: var(--sl-color-white);
+		color: var(--sl-color-black);
+		font-size: var(--sl-text-sm);
+		font-weight: 500;
+		text-decoration: none;
+		white-space: nowrap;
+		transition: opacity 0.15s;
+	}
+	.nv-app-pill:hover {
+		opacity: 0.88;
+	}
+</style>

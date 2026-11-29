@@ -1,0 +1,35 @@
+---
+title: Redact and download
+description: Produce a redacted copy and download it.
+---
+
+import { Steps } from "@astrojs/starlight/components";
+
+Redacting needs the Editor role or higher.
+
+<Steps>
+
+1. In Studio, check the detection's findings in the **Audit** tab. See [Review findings](/redaction/findings/).
+2. Choose **Apply redaction**. The button shows how many of the findings will be redacted, for example **Apply redaction (12 of 14)**.
+3. When it's done, choose **Download redacted file**, or **Export redacted file** to send it to a connected cloud drive.
+
+</Steps>
+
+The redacted copy is saved in **Documents** as a **Redacted** document with the same name and format as the original. The original is unchanged.
+
+How each finding is redacted depends on what you ran:
+
+- With a **policy**, its rules decide: for example masking a card number but keeping its last four digits. See [Build a policy](/policies/build/).
+- With **labels**, each finding is removed from the text.
+
+If a redaction fails, choose **Retry redaction**.
+
+## Redact again
+
+You can redact the same detection more than once, for example after keeping or adding findings. Each redaction produces a new redacted document; earlier ones stay in **Documents**.
+
+A detection can be redacted only while its findings and the original document are kept; see [retention](/workspaces/settings/#retention).
+
+## Get sign-off first
+
+To have someone approve a redaction before it's used, open a [review](/reviews/).
