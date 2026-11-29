@@ -67,16 +67,17 @@ endpoint isn't supported.
 ## How accounts are matched
 
 - The first time someone signs in with a provider, the server creates an
-  account for them.
+  account for them, unless `SIGNUP_ENABLED` is `false`.
 - If an account already uses the same email, and the provider says that email
   is verified, the provider is linked to that account.
 - People can also connect a provider to their existing account from their
   profile.
 
 <Aside type="caution">
-Anyone who can sign in to your Google client or Entra tenant can create an
-account. Restrict the Google client to your organization, or rely on the
-Microsoft tenant pin.
+While sign-up is on, anyone who can sign in to your Google client or Entra
+tenant can create an account. Restrict the Google client to your organization,
+rely on the Microsoft tenant pin, or set `SIGNUP_ENABLED=false` once your team
+has accounts.
 </Aside>
 
 ## Settings

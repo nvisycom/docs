@@ -58,5 +58,5 @@ Find the less common methods under **More operators**.
 **Tabular**: **Drop row** or **Drop column** removes the whole row or column a finding is in. Text methods apply to individual cells.
 
 <Aside type="note">
-**HMAC hash** and **Encrypt** need a key that's supplied with each redaction over the [API](/developers/guides/edits-and-redactions/). Studio can't supply one yet, so use these methods only in policies you redact with over the API.
+**HMAC hash** and **Encrypt** need a key, supplied with each redaction. Nvisy uses it for that redaction only and never stores it, so keep it: encrypted values can only be decrypted with it, and HMAC values only match when made with the same key. To redact with a key over the API, see [Edits and redactions](/developers/guides/edits-and-redactions/).
 </Aside>

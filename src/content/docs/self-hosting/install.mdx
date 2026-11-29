@@ -116,7 +116,7 @@ nvisy.example.com {
 
 Behind a proxy, tell the server where to read the caller's IP, or every
 activity record shows the proxy's address. Set `CLIENT_IP_SOURCE` (for example
-to `RightmostXForwardedFor`) as shown in the next section.
+to `RightmostXForwardedFor`) in `docker/.env`.
 
 ### Build the web app
 
@@ -134,24 +134,19 @@ NUXT_PUBLIC_NVISY_API_URL=/api/ make build
 
 ## Set more options
 
-The production Compose file passes only the core settings to the server. To
-set anything else from the [configuration reference](/self-hosting/configuration/),
-such as sign-in providers or cloud drive apps, add an override file and pass it
-after the main one:
+The production Compose file passes the core settings to the server, plus
+`CLIENT_IP_SOURCE`, `COOKIE_SECURE`, and `SIGNUP_ENABLED`, which you can set in
+`docker/.env`. To set anything else from the
+[configuration reference](/self-hosting/configuration/), such as sign-in
+providers or cloud drive apps, add an override file and pass it after the main
+one:
 
 ```yaml title="docker/compose.prod.override.yaml"
 services:
   server:
     environment:
-      CLIENT_IP_SOURCE: RightmostXForwardedFor
       OIDC_ALLOWED_REDIRECT_ORIGINS: https://nvisy.example.com
       DESKTOP_ALLOWED_REDIRECT_SCHEMES: nvisy
-  # The production file publishes PostgreSQL and NATS on the host. Drop those
-  # ports if nothing outside Docker needs them (`!reset` needs Compose 2.24+).
-  postgres:
-    ports: !reset []
-  nats:
-    ports: !reset []
 ```
 
 ```bash
@@ -161,10 +156,9 @@ docker compose -f compose.prod.yaml -f compose.prod.override.yaml up -d
 Values in the override can reference `docker/.env` the same way the main file
 does, for example `GOOGLE_CLIENT_SECRET: ${GOOGLE_CLIENT_SECRET}`.
 
-<Aside type="caution">
-`compose.prod.yaml` publishes PostgreSQL (5432) and NATS (4222, 8222) on every
-host interface. Remove them as above, or firewall them.
-</Aside>
+PostgreSQL, NATS, and the object store publish no host ports: only the server
+reaches them, over Compose's private network. To inspect one, use
+`docker compose exec` or an SSH tunnel.
 
 ## Create the first account
 
@@ -172,11 +166,10 @@ Open the web app and sign up. There is no built-in administrator: the person
 who creates a workspace becomes its owner, and owners invite everyone else.
 
 <Aside type="caution">
-Sign-up is open to anyone who can reach the server, and there is no setting to
-turn it off. If the server is reachable from the internet, block
-`POST /auth/signup` at your proxy once your team has accounts. Google and
-Microsoft sign-in also create accounts on first use; see
-[Sign-in providers](/self-hosting/sign-in/).
+Sign-up is open to anyone who can reach the server until you close it. Once
+your team has accounts, set `SIGNUP_ENABLED=false` in `docker/.env` and restart
+the server. This stops both password sign-up and the first Google or Microsoft
+sign-in from creating new accounts; existing accounts still sign in either way.
 </Aside>
 
 ## Change settings later

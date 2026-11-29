@@ -39,7 +39,7 @@ Redacts special categories of personal data under the EU GDPR, such as health, r
 Protects stored cardholder data under PCI DSS.
 
 - **DSS subsection**: **Render stored PAN (§3.5.1)** renders card numbers unreadable. **Erase sensitive auth data** removes data such as card security codes and PINs.
-- **Render approach**, for stored card numbers: **Truncate**, **Truncate to last four**, **HMAC-SHA256** or **HMAC-SHA512**. The HMAC approaches need a key that's supplied when redacting over the [API](/developers/guides/edits-and-redactions/), so choose a truncation approach for redactions you run in Studio.
+- **Render approach**, for stored card numbers: **Truncate**, **Truncate to last four**, **HMAC-SHA256** or **HMAC-SHA512**. The HMAC approaches need a key, supplied with each redaction; see [Build a policy](/policies/build/) for how keys work.
 
 ### CCPA
 

@@ -39,15 +39,13 @@ An action in the wrong state returns `409`.
 curl "$NVISY_API/workspaces/$WORKSPACE_ID/documents/$DOCUMENT_ID/reviews" \
   -H "Authorization: Bearer $NVISY_API_TOKEN" \
   -H "Content-Type: application/json" \
-  -d '{"displayName": "Release to auditor", "detectionId": "'"$DETECTION_ID"'"}'
+  -d '{"displayName": "Release to auditor"}'
 ```
 
-`detectionId` is optional; leave it out to open a draft before you've run a
-detection. A document can have any number of reviews.
-
-To point a review at a newer detection, for example after you've run it again,
-call `POST /reviews/{reviewId}/detections/{detectionId}`. If the review had
-approvals, they're cleared and it goes back to `in_review`.
+`displayName` is required, 1–255 characters. A review belongs to the document,
+not to one detection or redaction, so you can open it before you've run
+anything and keep it open while you detect and redact again. A document can
+have any number of reviews.
 
 ## Assign reviewers
 
@@ -61,8 +59,8 @@ assigning someone twice is harmless.
 
 ## Approve
 
-Only assigned reviewers can approve. Name the redaction you're approving, so
-the review records which output was signed off:
+Only assigned reviewers can approve, and each approval names the redaction
+the reviewer checked, so sign-off is always of one exact output:
 
 ```bash
 curl "$NVISY_API/workspaces/$WORKSPACE_ID/reviews/$REVIEW_ID/approve" \
@@ -71,13 +69,18 @@ curl "$NVISY_API/workspaces/$WORKSPACE_ID/reviews/$REVIEW_ID/approve" \
   -d '{"redactionId": "'"$REDACTION_ID"'"}'
 ```
 
-The redaction must come from the review's detection. You can also send `{}`
-to approve without naming one; the review then has no recorded output.
+`redactionId` is required and must be a redaction of the review's document
+(otherwise `400`). The review is `approved` once enough reviewers approve the
+*same* redaction, and that redaction becomes its output, returned as the
+review's `redactionId`. Each reviewer holds one approval: approving a
+different redaction, say after a new one is produced, moves theirs to it.
+The review's `approvals` list shows who approved which redaction, and when.
 
 Two workspace settings, under `settings.review`, decide when a review is
 approved:
 
-- `minApprovals` (default 1): how many different reviewers must approve.
+- `minApprovals` (default 1): how many different reviewers must approve the
+  same redaction.
   With 2 or more, a review is `partially_approved` in between.
 - `authorCanApprove` (default `true`): set it to `false` to stop the person
   who opened a review from approving it. They then get `403`.

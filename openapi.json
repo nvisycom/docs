@@ -470,7 +470,8 @@
                             "description": "The maximum number of records to return (1-100, default: 20).",
                             "type": "integer",
                             "format": "uint32",
-                            "minimum": 0
+                            "maximum": 100,
+                            "minimum": 1
                         },
                         "style": "form"
                     }
@@ -1278,7 +1279,8 @@
                             "description": "The maximum number of records to return (1-100, default: 20).",
                             "type": "integer",
                             "format": "uint32",
-                            "minimum": 0
+                            "maximum": 100,
+                            "minimum": 1
                         },
                         "style": "form"
                     }
@@ -1736,7 +1738,8 @@
                             "description": "The maximum number of records to return (1-100, default: 20).",
                             "type": "integer",
                             "format": "uint32",
-                            "minimum": 0
+                            "maximum": 100,
+                            "minimum": 1
                         },
                         "style": "form"
                     }
@@ -2218,7 +2221,8 @@
                             "description": "The maximum number of records to return (1-100, default: 20).",
                             "type": "integer",
                             "format": "uint32",
-                            "minimum": 0
+                            "maximum": 100,
+                            "minimum": 1
                         },
                         "style": "form"
                     },
@@ -2524,7 +2528,7 @@
                         }
                     },
                     "201": {
-                        "description": "Response type for a review: a named discussion on a document with an explicit\napproval lifecycle (0..N per document, concurrent per audience), opened explicitly. It\ncarries a `reviewStatus`, a `displayName`, its `assignees` (0..N reviewers), the\n`detectionId` it is currently reviewing, and the `redactionId` it approved, if any; its\nstream is a [`WorkspaceReviewEntry`] timeline.",
+                        "description": "Response type for a review: a named discussion on a document with an explicit\napproval lifecycle (0..N per document, concurrent per audience), opened explicitly. It\ncarries a `reviewStatus`, a `displayName`, its `assignees` (0..N reviewers), their\n`approvals` (each of one redaction), and the `redactionId` its quorum approved, if\nany; its stream is a [`WorkspaceReviewEntry`] timeline.",
                         "content": {
                             "application/json": {
                                 "schema": {
@@ -2576,7 +2580,7 @@
                 ],
                 "responses": {
                     "200": {
-                        "description": "Response type for a review: a named discussion on a document with an explicit\napproval lifecycle (0..N per document, concurrent per audience), opened explicitly. It\ncarries a `reviewStatus`, a `displayName`, its `assignees` (0..N reviewers), the\n`detectionId` it is currently reviewing, and the `redactionId` it approved, if any; its\nstream is a [`WorkspaceReviewEntry`] timeline.",
+                        "description": "Response type for a review: a named discussion on a document with an explicit\napproval lifecycle (0..N per document, concurrent per audience), opened explicitly. It\ncarries a `reviewStatus`, a `displayName`, its `assignees` (0..N reviewers), their\n`approvals` (each of one redaction), and the `redactionId` its quorum approved, if\nany; its stream is a [`WorkspaceReviewEntry`] timeline.",
                         "content": {
                             "application/json": {
                                 "schema": {
@@ -2760,7 +2764,7 @@
                 },
                 "responses": {
                     "200": {
-                        "description": "Response type for a review: a named discussion on a document with an explicit\napproval lifecycle (0..N per document, concurrent per audience), opened explicitly. It\ncarries a `reviewStatus`, a `displayName`, its `assignees` (0..N reviewers), the\n`detectionId` it is currently reviewing, and the `redactionId` it approved, if any; its\nstream is a [`WorkspaceReviewEntry`] timeline.",
+                        "description": "Response type for a review: a named discussion on a document with an explicit\napproval lifecycle (0..N per document, concurrent per audience), opened explicitly. It\ncarries a `reviewStatus`, a `displayName`, its `assignees` (0..N reviewers), their\n`approvals` (each of one redaction), and the `redactionId` its quorum approved, if\nany; its stream is a [`WorkspaceReviewEntry`] timeline.",
                         "content": {
                             "application/json": {
                                 "schema": {
@@ -3182,7 +3186,7 @@
                     "Reviews"
                 ],
                 "summary": "List a review's timeline",
-                "description": "Returns the review's timeline \u2014 comments and lifecycle events (opened, renamed, redetected, assigned, unassigned, submitted, changes requested, approved, reopened) interleaved, oldest first, with cursor pagination. Requires ViewReviews.",
+                "description": "Returns the review's timeline \u2014 comments and lifecycle events (opened, renamed, assigned, unassigned, submitted, changes requested, approved, reopened) interleaved, oldest first, with cursor pagination. Requires ViewReviews.",
                 "parameters": [
                     {
                         "in": "path",
@@ -3237,7 +3241,8 @@
                             "description": "The maximum number of records to return (1-100, default: 20).",
                             "type": "integer",
                             "format": "uint32",
-                            "minimum": 0
+                            "maximum": 100,
+                            "minimum": 1
                         },
                         "style": "form"
                     }
@@ -3307,7 +3312,7 @@
                     "Reviews"
                 ],
                 "summary": "List a review's events",
-                "description": "Returns a review's activity events only (re-detection, assignment, submission, change requests, approvals, reopen), oldest first. Requires ViewReviews.",
+                "description": "Returns a review's activity events only (assignment, submission, change requests, approvals, reopen), oldest first. Requires ViewReviews.",
                 "parameters": [
                     {
                         "in": "path",
@@ -3362,7 +3367,8 @@
                             "description": "The maximum number of records to return (1-100, default: 20).",
                             "type": "integer",
                             "format": "uint32",
-                            "minimum": 0
+                            "maximum": 100,
+                            "minimum": 1
                         },
                         "style": "form"
                     }
@@ -3461,7 +3467,7 @@
                 ],
                 "responses": {
                     "200": {
-                        "description": "Response type for a review: a named discussion on a document with an explicit\napproval lifecycle (0..N per document, concurrent per audience), opened explicitly. It\ncarries a `reviewStatus`, a `displayName`, its `assignees` (0..N reviewers), the\n`detectionId` it is currently reviewing, and the `redactionId` it approved, if any; its\nstream is a [`WorkspaceReviewEntry`] timeline.",
+                        "description": "Response type for a review: a named discussion on a document with an explicit\napproval lifecycle (0..N per document, concurrent per audience), opened explicitly. It\ncarries a `reviewStatus`, a `displayName`, its `assignees` (0..N reviewers), their\n`approvals` (each of one redaction), and the `redactionId` its quorum approved, if\nany; its stream is a [`WorkspaceReviewEntry`] timeline.",
                         "content": {
                             "application/json": {
                                 "schema": {
@@ -3563,7 +3569,7 @@
                 ],
                 "responses": {
                     "200": {
-                        "description": "Response type for a review: a named discussion on a document with an explicit\napproval lifecycle (0..N per document, concurrent per audience), opened explicitly. It\ncarries a `reviewStatus`, a `displayName`, its `assignees` (0..N reviewers), the\n`detectionId` it is currently reviewing, and the `redactionId` it approved, if any; its\nstream is a [`WorkspaceReviewEntry`] timeline.",
+                        "description": "Response type for a review: a named discussion on a document with an explicit\napproval lifecycle (0..N per document, concurrent per audience), opened explicitly. It\ncarries a `reviewStatus`, a `displayName`, its `assignees` (0..N reviewers), their\n`approvals` (each of one redaction), and the `redactionId` its quorum approved, if\nany; its stream is a [`WorkspaceReviewEntry`] timeline.",
                         "content": {
                             "application/json": {
                                 "schema": {
@@ -3636,7 +3642,7 @@
                     "Reviews"
                 ],
                 "summary": "Approve a review",
-                "description": "Records the caller's approval and, optionally, the approved output redaction. The review reaches `approved` once the workspace's required approvals are in, otherwise `partially_approved`. 409 unless it is awaiting a decision; 403 if the author approves their own review where the workspace forbids it. Requires Review.",
+                "description": "Records the caller's approval of one redaction of the review's document (`redactionId`), the exact output they reviewed. The review reaches `approved`, with that redaction as its output, once the workspace's required number of assignees approve the same redaction; until then it is `partially_approved`. A reviewer holds one approval, so approving another redaction moves theirs. 409 unless the review is awaiting a decision; 403 unless the caller is an assignee, or if the author approves their own review where the workspace forbids it; 400 if the redaction is of another document. Requires Review.",
                 "parameters": [
                     {
                         "in": "path",
@@ -3664,7 +3670,7 @@
                     }
                 ],
                 "requestBody": {
-                    "description": "Request payload to approve a review.",
+                    "description": "Request payload to approve a review: the redaction the reviewer endorses.",
                     "content": {
                         "application/json": {
                             "schema": {
@@ -3676,7 +3682,7 @@
                 },
                 "responses": {
                     "200": {
-                        "description": "Response type for a review: a named discussion on a document with an explicit\napproval lifecycle (0..N per document, concurrent per audience), opened explicitly. It\ncarries a `reviewStatus`, a `displayName`, its `assignees` (0..N reviewers), the\n`detectionId` it is currently reviewing, and the `redactionId` it approved, if any; its\nstream is a [`WorkspaceReviewEntry`] timeline.",
+                        "description": "Response type for a review: a named discussion on a document with an explicit\napproval lifecycle (0..N per document, concurrent per audience), opened explicitly. It\ncarries a `reviewStatus`, a `displayName`, its `assignees` (0..N reviewers), their\n`approvals` (each of one redaction), and the `redactionId` its quorum approved, if\nany; its stream is a [`WorkspaceReviewEntry`] timeline.",
                         "content": {
                             "application/json": {
                                 "schema": {
@@ -3696,7 +3702,7 @@
                         }
                     },
                     "400": {
-                        "description": "Bad Request",
+                        "description": "The serialized shape of an HTTP error: the inert wire/OpenAPI-schema view\nthat [`Error`] renders to at the response boundary.\n\nIt carries no builder logic \u2014 [`Error`] is the type handlers construct and\nthread through `Result`, and it builds an `ErrorResponse` directly in its\n`IntoResponse` impl. `context` and `status` are not part of the JSON body\n(`context` is logged, `status` sets the HTTP status line).\n\n[`Error`]: crate::response::Error",
                         "content": {
                             "application/json": {
                                 "schema": {
@@ -3716,7 +3722,7 @@
                         }
                     },
                     "403": {
-                        "description": "Forbidden",
+                        "description": "The serialized shape of an HTTP error: the inert wire/OpenAPI-schema view\nthat [`Error`] renders to at the response boundary.\n\nIt carries no builder logic \u2014 [`Error`] is the type handlers construct and\nthread through `Result`, and it builds an `ErrorResponse` directly in its\n`IntoResponse` impl. `context` and `status` are not part of the JSON body\n(`context` is logged, `status` sets the HTTP status line).\n\n[`Error`]: crate::response::Error",
                         "content": {
                             "application/json": {
                                 "schema": {
@@ -3798,7 +3804,7 @@
                 ],
                 "responses": {
                     "200": {
-                        "description": "Response type for a review: a named discussion on a document with an explicit\napproval lifecycle (0..N per document, concurrent per audience), opened explicitly. It\ncarries a `reviewStatus`, a `displayName`, its `assignees` (0..N reviewers), the\n`detectionId` it is currently reviewing, and the `redactionId` it approved, if any; its\nstream is a [`WorkspaceReviewEntry`] timeline.",
+                        "description": "Response type for a review: a named discussion on a document with an explicit\napproval lifecycle (0..N per document, concurrent per audience), opened explicitly. It\ncarries a `reviewStatus`, a `displayName`, its `assignees` (0..N reviewers), their\n`approvals` (each of one redaction), and the `redactionId` its quorum approved, if\nany; its stream is a [`WorkspaceReviewEntry`] timeline.",
                         "content": {
                             "application/json": {
                                 "schema": {
@@ -3912,7 +3918,7 @@
                 ],
                 "responses": {
                     "200": {
-                        "description": "Response type for a review: a named discussion on a document with an explicit\napproval lifecycle (0..N per document, concurrent per audience), opened explicitly. It\ncarries a `reviewStatus`, a `displayName`, its `assignees` (0..N reviewers), the\n`detectionId` it is currently reviewing, and the `redactionId` it approved, if any; its\nstream is a [`WorkspaceReviewEntry`] timeline.",
+                        "description": "Response type for a review: a named discussion on a document with an explicit\napproval lifecycle (0..N per document, concurrent per audience), opened explicitly. It\ncarries a `reviewStatus`, a `displayName`, its `assignees` (0..N reviewers), their\n`approvals` (each of one redaction), and the `redactionId` its quorum approved, if\nany; its stream is a [`WorkspaceReviewEntry`] timeline.",
                         "content": {
                             "application/json": {
                                 "schema": {
@@ -4014,110 +4020,7 @@
                 ],
                 "responses": {
                     "200": {
-                        "description": "Response type for a review: a named discussion on a document with an explicit\napproval lifecycle (0..N per document, concurrent per audience), opened explicitly. It\ncarries a `reviewStatus`, a `displayName`, its `assignees` (0..N reviewers), the\n`detectionId` it is currently reviewing, and the `redactionId` it approved, if any; its\nstream is a [`WorkspaceReviewEntry`] timeline.",
-                        "content": {
-                            "application/json": {
-                                "schema": {
-                                    "$ref": "#/components/schemas/WorkspaceReview"
-                                }
-                            }
-                        }
-                    },
-                    "401": {
-                        "description": "Unauthorized",
-                        "content": {
-                            "application/json": {
-                                "schema": {
-                                    "$ref": "#/components/schemas/ErrorResponse"
-                                }
-                            }
-                        }
-                    },
-                    "400": {
-                        "description": "Bad Request",
-                        "content": {
-                            "application/json": {
-                                "schema": {
-                                    "$ref": "#/components/schemas/ErrorResponse"
-                                }
-                            }
-                        }
-                    },
-                    "404": {
-                        "description": "Not Found",
-                        "content": {
-                            "application/json": {
-                                "schema": {
-                                    "$ref": "#/components/schemas/ErrorResponse"
-                                }
-                            }
-                        }
-                    },
-                    "403": {
-                        "description": "Forbidden",
-                        "content": {
-                            "application/json": {
-                                "schema": {
-                                    "$ref": "#/components/schemas/ErrorResponse"
-                                }
-                            }
-                        }
-                    }
-                },
-                "security": [
-                    {
-                        "BearerAuth": []
-                    }
-                ]
-            }
-        },
-        "/workspaces/{workspaceId}/reviews/{reviewId}/detections/{detectionId}": {
-            "post": {
-                "tags": [
-                    "Reviews"
-                ],
-                "summary": "Point a review at a detection",
-                "description": "Points a review at the detection it is currently reviewing (idempotent). Re-detecting a document repoints the review. Moving an `approved` or `partially_approved` review to a different detection clears its approvals and approved redaction and returns it to `in_review`, since they endorsed the previous detection's output. Requires Review.",
-                "parameters": [
-                    {
-                        "in": "path",
-                        "name": "workspaceId",
-                        "description": "Workspace identifier.",
-                        "required": true,
-                        "schema": {
-                            "description": "Workspace identifier.",
-                            "type": "string",
-                            "format": "uuid"
-                        },
-                        "style": "simple"
-                    },
-                    {
-                        "in": "path",
-                        "name": "detectionId",
-                        "description": "Opaque identifier of the detection to reference.",
-                        "required": true,
-                        "schema": {
-                            "description": "Opaque identifier of the detection to reference.",
-                            "$ref": "#/components/schemas/DetectionId"
-                        },
-                        "style": "simple"
-                    },
-                    {
-                        "in": "path",
-                        "name": "reviewId",
-                        "description": "Unique identifier of the review.",
-                        "required": true,
-                        "schema": {
-                            "description": "Unique identifier of the review.",
-                            "type": "string",
-                            "format": "uuid"
-                        },
-                        "style": "simple"
-                    }
-                ],
-                "responses": {
-                    "200": {
-                        "description": "Response type for a review: a named discussion on a document with an explicit\napproval lifecycle (0..N per document, concurrent per audience), opened explicitly. It\ncarries a `reviewStatus`, a `displayName`, its `assignees` (0..N reviewers), the\n`detectionId` it is currently reviewing, and the `redactionId` it approved, if any; its\nstream is a [`WorkspaceReviewEntry`] timeline.",
+                        "description": "Response type for a review: a named discussion on a document with an explicit\napproval lifecycle (0..N per document, concurrent per audience), opened explicitly. It\ncarries a `reviewStatus`, a `displayName`, its `assignees` (0..N reviewers), their\n`approvals` (each of one redaction), and the `redactionId` its quorum approved, if\nany; its stream is a [`WorkspaceReviewEntry`] timeline.",
                         "content": {
                             "application/json": {
                                 "schema": {
@@ -4223,7 +4126,8 @@
                             "description": "The maximum number of records to return (1-100, default: 20).",
                             "type": "integer",
                             "format": "uint32",
-                            "minimum": 0
+                            "maximum": 100,
+                            "minimum": 1
                         },
                         "style": "form"
                     },
@@ -4834,8 +4738,7 @@
                                 "$ref": "#/components/schemas/WorkspacePickerTokenRequest"
                             }
                         }
-                    },
-                    "required": true
+                    }
                 },
                 "responses": {
                     "401": {
@@ -4870,6 +4773,26 @@
                     },
                     "403": {
                         "description": "Forbidden",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ErrorResponse"
+                                }
+                            }
+                        }
+                    },
+                    "413": {
+                        "description": "Payload Too Large",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ErrorResponse"
+                                }
+                            }
+                        }
+                    },
+                    "415": {
+                        "description": "Unsupported Media Type",
                         "content": {
                             "application/json": {
                                 "schema": {
@@ -4945,7 +4868,8 @@
                             "description": "The maximum number of records to return (1-100, default: 20).",
                             "type": "integer",
                             "format": "uint32",
-                            "minimum": 0
+                            "maximum": 100,
+                            "minimum": 1
                         },
                         "style": "form"
                     },
@@ -5687,7 +5611,8 @@
                             "description": "The maximum number of records to return (1-100, default: 20).",
                             "type": "integer",
                             "format": "uint32",
-                            "minimum": 0
+                            "maximum": 100,
+                            "minimum": 1
                         },
                         "style": "form"
                     },
@@ -6190,7 +6115,8 @@
                             "description": "The maximum number of records to return (1-100, default: 20).",
                             "type": "integer",
                             "format": "uint32",
-                            "minimum": 0
+                            "maximum": 100,
+                            "minimum": 1
                         },
                         "style": "form"
                     }
@@ -6575,7 +6501,8 @@
                             "description": "The maximum number of records to return (1-100, default: 20).",
                             "type": "integer",
                             "format": "uint32",
-                            "minimum": 0
+                            "maximum": 100,
+                            "minimum": 1
                         },
                         "style": "form"
                     }
@@ -7285,7 +7212,8 @@
                             "description": "The maximum number of records to return (1-100, default: 20).",
                             "type": "integer",
                             "format": "uint32",
-                            "minimum": 0
+                            "maximum": 100,
+                            "minimum": 1
                         },
                         "style": "form"
                     },
@@ -7812,7 +7740,8 @@
                             "description": "The maximum number of records to return (1-100, default: 20).",
                             "type": "integer",
                             "format": "uint32",
-                            "minimum": 0
+                            "maximum": 100,
+                            "minimum": 1
                         },
                         "style": "form"
                     },
@@ -8080,7 +8009,8 @@
                             "description": "The maximum number of records to return (1-100, default: 20).",
                             "type": "integer",
                             "format": "uint32",
-                            "minimum": 0
+                            "maximum": 100,
+                            "minimum": 1
                         },
                         "style": "form"
                     }
@@ -8182,8 +8112,7 @@
                                 "$ref": "#/components/schemas/RedactWorkspaceDetection"
                             }
                         }
-                    },
-                    "required": true
+                    }
                 },
                 "responses": {
                     "401": {
@@ -8218,6 +8147,26 @@
                     },
                     "403": {
                         "description": "Forbidden",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ErrorResponse"
+                                }
+                            }
+                        }
+                    },
+                    "413": {
+                        "description": "Payload Too Large",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ErrorResponse"
+                                }
+                            }
+                        }
+                    },
+                    "415": {
+                        "description": "Unsupported Media Type",
                         "content": {
                             "application/json": {
                                 "schema": {
@@ -8288,7 +8237,7 @@
                 ],
                 "responses": {
                     "200": {
-                        "description": "What detection found in one document.\n\nWraps elide's [`Report`] with what anonymize replays and elide\ndoes not model: the recognition [`DocumentContext`] the entities\nwere scored against, the vocabularies the request introduced, how\nthe document decoded, and which recognizers it selected.\n\nReviewer edits are not here. They are the caller's own input,\napplied to the report before anonymize\n([`EditSet::apply`](crate::entity::EditSet::apply)), so an audit\ncarries what analysis found *as amended* rather than the\namendments themselves.\n\n# Serialization\n\n[`Serialize`] but deliberately **not** `Deserialize`: a\nserialized report tags entity groups by modality *name*, so\nrebuilding one needs the registry [`Engine`] holds. Read an\naudit back with [`Engine::deserialize_audit`].\n\n# Schema\n\nGenerate under the **serialize** contract\n([`SchemaSettings::for_serialize`]). Fields that are\n`skip_serializing_if` are optional only under that contract \u2014\n`schema_for!` defaults to deserialize and declares them\nrequired, so a generated client would reject responses this\ncrate really emits.\n\n[`Engine`]: crate::Engine\n[`Engine::deserialize_audit`]: crate::Engine::deserialize_audit\n[`Report`]: elide::Report\n[`SchemaSettings::for_serialize`]: schemars::generate::SchemaSettings::for_serialize",
+                        "description": "What detection found in one document.\n\nWraps elide's [`Report`] with what anonymize replays and elide\ndoes not model: the recognition [`DocumentContext`] the entities\nwere scored against, the vocabularies the request introduced, how\nthe document decoded, and which recognizers it selected.\n\nReviewer edits are not here. They are the caller's own input,\napplied to the report before anonymize\n([`EditSet::apply`](crate::entity::EditSet::apply)), so an audit\ncarries what analysis found *as amended* rather than the\namendments themselves.\n\n# Serialization\n\n[`Serialize`] but deliberately **not** `Deserialize`: reading\none back checks it against its digest, so it returns through\n[`Audit::restore`], which takes the digest it had when written.\n\n# Schema\n\nGenerate under the **serialize** contract\n([`SchemaSettings::for_serialize`]). Fields that are\n`skip_serializing_if` are optional only under that contract \u2014\n`schema_for!` defaults to deserialize and declares them\nrequired, so a generated client would reject responses this\ncrate really emits.\n\n[`Report`]: elide::Report\n[`SchemaSettings::for_serialize`]: schemars::generate::SchemaSettings::for_serialize",
                         "content": {
                             "application/json": {
                                 "schema": {
@@ -8603,7 +8552,8 @@
                             "description": "The maximum number of records to return (1-100, default: 20).",
                             "type": "integer",
                             "format": "uint32",
-                            "minimum": 0
+                            "maximum": 100,
+                            "minimum": 1
                         },
                         "style": "form"
                     },
@@ -8722,7 +8672,7 @@
                 ],
                 "responses": {
                     "200": {
-                        "description": "What detection found in one document.\n\nWraps elide's [`Report`] with what anonymize replays and elide\ndoes not model: the recognition [`DocumentContext`] the entities\nwere scored against, the vocabularies the request introduced, how\nthe document decoded, and which recognizers it selected.\n\nReviewer edits are not here. They are the caller's own input,\napplied to the report before anonymize\n([`EditSet::apply`](crate::entity::EditSet::apply)), so an audit\ncarries what analysis found *as amended* rather than the\namendments themselves.\n\n# Serialization\n\n[`Serialize`] but deliberately **not** `Deserialize`: a\nserialized report tags entity groups by modality *name*, so\nrebuilding one needs the registry [`Engine`] holds. Read an\naudit back with [`Engine::deserialize_audit`].\n\n# Schema\n\nGenerate under the **serialize** contract\n([`SchemaSettings::for_serialize`]). Fields that are\n`skip_serializing_if` are optional only under that contract \u2014\n`schema_for!` defaults to deserialize and declares them\nrequired, so a generated client would reject responses this\ncrate really emits.\n\n[`Engine`]: crate::Engine\n[`Engine::deserialize_audit`]: crate::Engine::deserialize_audit\n[`Report`]: elide::Report\n[`SchemaSettings::for_serialize`]: schemars::generate::SchemaSettings::for_serialize",
+                        "description": "What detection found in one document.\n\nWraps elide's [`Report`] with what anonymize replays and elide\ndoes not model: the recognition [`DocumentContext`] the entities\nwere scored against, the vocabularies the request introduced, how\nthe document decoded, and which recognizers it selected.\n\nReviewer edits are not here. They are the caller's own input,\napplied to the report before anonymize\n([`EditSet::apply`](crate::entity::EditSet::apply)), so an audit\ncarries what analysis found *as amended* rather than the\namendments themselves.\n\n# Serialization\n\n[`Serialize`] but deliberately **not** `Deserialize`: reading\none back checks it against its digest, so it returns through\n[`Audit::restore`], which takes the digest it had when written.\n\n# Schema\n\nGenerate under the **serialize** contract\n([`SchemaSettings::for_serialize`]). Fields that are\n`skip_serializing_if` are optional only under that contract \u2014\n`schema_for!` defaults to deserialize and declares them\nrequired, so a generated client would reject responses this\ncrate really emits.\n\n[`Report`]: elide::Report\n[`SchemaSettings::for_serialize`]: schemars::generate::SchemaSettings::for_serialize",
                         "content": {
                             "application/json": {
                                 "schema": {
@@ -8838,7 +8788,8 @@
                             "description": "The maximum number of records to return (1-100, default: 20).",
                             "type": "integer",
                             "format": "uint32",
-                            "minimum": 0
+                            "maximum": 100,
+                            "minimum": 1
                         },
                         "style": "form"
                     },
@@ -9621,7 +9572,8 @@
                             "description": "The maximum number of records to return (1-100, default: 20).",
                             "type": "integer",
                             "format": "uint32",
-                            "minimum": 0
+                            "maximum": 100,
+                            "minimum": 1
                         },
                         "style": "form"
                     }
@@ -10017,7 +9969,8 @@
                             "description": "The maximum number of records to return (1-100, default: 20).",
                             "type": "integer",
                             "format": "uint32",
-                            "minimum": 0
+                            "maximum": 100,
+                            "minimum": 1
                         },
                         "style": "form"
                     }
@@ -10311,7 +10264,8 @@
                             "description": "The maximum number of records to return (1-100, default: 20).",
                             "type": "integer",
                             "format": "uint32",
-                            "minimum": 0
+                            "maximum": 100,
+                            "minimum": 1
                         },
                         "style": "form"
                     }
@@ -10859,8 +10813,8 @@
                             }
                         }
                     },
-                    "400": {
-                        "description": "Bad Request",
+                    "401": {
+                        "description": "The serialized shape of an HTTP error: the inert wire/OpenAPI-schema view\nthat [`Error`] renders to at the response boundary.\n\nIt carries no builder logic \u2014 [`Error`] is the type handlers construct and\nthread through `Result`, and it builds an `ErrorResponse` directly in its\n`IntoResponse` impl. `context` and `status` are not part of the JSON body\n(`context` is logged, `status` sets the HTTP status line).\n\n[`Error`]: crate::response::Error",
                         "content": {
                             "application/json": {
                                 "schema": {
@@ -10869,8 +10823,8 @@
                             }
                         }
                     },
-                    "401": {
-                        "description": "The serialized shape of an HTTP error: the inert wire/OpenAPI-schema view\nthat [`Error`] renders to at the response boundary.\n\nIt carries no builder logic \u2014 [`Error`] is the type handlers construct and\nthread through `Result`, and it builds an `ErrorResponse` directly in its\n`IntoResponse` impl. `context` and `status` are not part of the JSON body\n(`context` is logged, `status` sets the HTTP status line).\n\n[`Error`]: crate::response::Error",
+                    "400": {
+                        "description": "Bad Request",
                         "content": {
                             "application/json": {
                                 "schema": {
@@ -10889,7 +10843,12 @@
                             }
                         }
                     }
-                }
+                },
+                "security": [
+                    {
+                        "BearerAuth": []
+                    }
+                ]
             },
             "post": {
                 "tags": [
@@ -10918,8 +10877,7 @@
                                 "$ref": "#/components/schemas/ReplyWorkspaceInvite"
                             }
                         }
-                    },
-                    "required": true
+                    }
                 },
                 "responses": {
                     "401": {
@@ -10934,6 +10892,26 @@
                     },
                     "400": {
                         "description": "Bad Request",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ErrorResponse"
+                                }
+                            }
+                        }
+                    },
+                    "413": {
+                        "description": "Payload Too Large",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ErrorResponse"
+                                }
+                            }
+                        }
+                    },
+                    "415": {
+                        "description": "Unsupported Media Type",
                         "content": {
                             "application/json": {
                                 "schema": {
@@ -11046,7 +11024,8 @@
                             "description": "The maximum number of records to return (1-100, default: 20).",
                             "type": "integer",
                             "format": "uint32",
-                            "minimum": 0
+                            "maximum": 100,
+                            "minimum": 1
                         },
                         "style": "form"
                     }
@@ -12232,7 +12211,7 @@
                     "Authentication"
                 ],
                 "summary": "Signup",
-                "description": "Creates a new account and starts a browser session: sets an HttpOnly session cookie and a CSRF cookie, returning no body.",
+                "description": "Creates a new account and starts a browser session: sets an HttpOnly session cookie and a CSRF cookie, returning no body. Returns 403 when the deployment has sign-up disabled; `/capabilities/auth` reports this as `signupEnabled`.",
                 "requestBody": {
                     "description": "Request payload for signup.",
                     "content": {
@@ -12277,6 +12256,16 @@
                     },
                     "204": {
                         "description": "no content"
+                    },
+                    "403": {
+                        "description": "The serialized shape of an HTTP error: the inert wire/OpenAPI-schema view\nthat [`Error`] renders to at the response boundary.\n\nIt carries no builder logic \u2014 [`Error`] is the type handlers construct and\nthread through `Result`, and it builds an `ErrorResponse` directly in its\n`IntoResponse` impl. `context` and `status` are not part of the JSON body\n(`context` is logged, `status` sets the HTTP status line).\n\n[`Error`]: crate::response::Error",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ErrorResponse"
+                                }
+                            }
+                        }
                     },
                     "409": {
                         "description": "The serialized shape of an HTTP error: the inert wire/OpenAPI-schema view\nthat [`Error`] renders to at the response boundary.\n\nIt carries no builder logic \u2014 [`Error`] is the type handlers construct and\nthread through `Result`, and it builds an `ErrorResponse` directly in its\n`IntoResponse` impl. `context` and `status` are not part of the JSON body\n(`context` is logged, `status` sets the HTTP status line).\n\n[`Error`]: crate::response::Error",
@@ -12381,10 +12370,10 @@
                     "Capabilities"
                 ],
                 "summary": "List sign-in methods",
-                "description": "Returns the deployment's available sign-in methods: whether password sign-in is enabled and which OIDC providers are configured. Unauthenticated, so a login screen can render the right buttons before anyone signs in.",
+                "description": "Returns the deployment's available sign-in methods: whether password sign-in is enabled and which OIDC providers are configured, and whether new accounts can be created (`signupEnabled`). Unauthenticated, so a login screen can render the right buttons, and hide sign-up when it is disabled, before anyone signs in.",
                 "responses": {
                     "200": {
-                        "description": "The sign-in methods this deployment offers.\n\nLets a client render the login screen without probing: one ordered list of\nthe identity providers a person can sign in with \u2014 `password`, plus exactly\nthe OIDC providers (`google`, `microsoft`, ...) whose apps are configured on\nthe server. This is pre-authentication reference data, so the endpoint is\nunauthenticated.",
+                        "description": "The sign-in methods this deployment offers, and whether it accepts sign-ups.\n\nLets a client render the login screen without probing: one ordered list of\nthe identity providers a person can sign in with \u2014 `password`, plus exactly\nthe OIDC providers (`google`, `microsoft`, ...) whose apps are configured on\nthe server \u2014 and whether new accounts can be created. This is\npre-authentication reference data, so the endpoint is unauthenticated.",
                         "content": {
                             "application/json": {
                                 "schema": {
@@ -13953,14 +13942,21 @@
                 ]
             },
             "ApproveWorkspaceReview": {
-                "description": "Request payload to approve a review.",
+                "description": "Request payload to approve a review: the redaction the reviewer endorses.",
                 "type": "object",
                 "properties": {
                     "redactionId": {
-                        "description": "The approved redaction to record as the review's output. Omit to approve\nwithout (yet) binding an output.",
-                        "$ref": "#/components/schemas/RedactionId"
+                        "description": "The redaction of the review's document being approved. Once enough\nreviewers approve the same redaction, it becomes the review's output.",
+                        "allOf": [
+                            {
+                                "$ref": "#/components/schemas/RedactionId"
+                            }
+                        ]
                     }
-                }
+                },
+                "required": [
+                    "redactionId"
+                ]
             },
             "ArtifactSet": {
                 "type": "object",
@@ -13969,104 +13965,26 @@
                         "type": "array",
                         "items": {
                             "discriminator": {
+                                "mapping": {
+                                    "audio": "#/components/schemas/AudioArtifactPart",
+                                    "image": "#/components/schemas/ImageArtifactPart",
+                                    "tabular": "#/components/schemas/TabularArtifactPart",
+                                    "text": "#/components/schemas/TextArtifactPart"
+                                },
                                 "propertyName": "modality"
                             },
                             "oneOf": [
                                 {
-                                    "type": "object",
-                                    "properties": {
-                                        "artifact": {
-                                            "$ref": "#/components/schemas/Tokens"
-                                        },
-                                        "id": {
-                                            "type": "array",
-                                            "items": {
-                                                "type": "string"
-                                            },
-                                            "minItems": 1
-                                        },
-                                        "modality": {
-                                            "type": "string",
-                                            "const": "text"
-                                        }
-                                    },
-                                    "required": [
-                                        "id",
-                                        "modality",
-                                        "artifact"
-                                    ]
+                                    "$ref": "#/components/schemas/AudioArtifactPart"
                                 },
                                 {
-                                    "type": "object",
-                                    "properties": {
-                                        "artifact": {
-                                            "$ref": "#/components/schemas/Layout"
-                                        },
-                                        "id": {
-                                            "type": "array",
-                                            "items": {
-                                                "type": "string"
-                                            },
-                                            "minItems": 1
-                                        },
-                                        "modality": {
-                                            "type": "string",
-                                            "const": "image"
-                                        }
-                                    },
-                                    "required": [
-                                        "id",
-                                        "modality",
-                                        "artifact"
-                                    ]
+                                    "$ref": "#/components/schemas/ImageArtifactPart"
                                 },
                                 {
-                                    "type": "object",
-                                    "properties": {
-                                        "artifact": {
-                                            "$ref": "#/components/schemas/Transcription"
-                                        },
-                                        "id": {
-                                            "type": "array",
-                                            "items": {
-                                                "type": "string"
-                                            },
-                                            "minItems": 1
-                                        },
-                                        "modality": {
-                                            "type": "string",
-                                            "const": "audio"
-                                        }
-                                    },
-                                    "required": [
-                                        "id",
-                                        "modality",
-                                        "artifact"
-                                    ]
+                                    "$ref": "#/components/schemas/TabularArtifactPart"
                                 },
                                 {
-                                    "type": "object",
-                                    "properties": {
-                                        "artifact": {
-                                            "$ref": "#/components/schemas/Tokens"
-                                        },
-                                        "id": {
-                                            "type": "array",
-                                            "items": {
-                                                "type": "string"
-                                            },
-                                            "minItems": 1
-                                        },
-                                        "modality": {
-                                            "type": "string",
-                                            "const": "tabular"
-                                        }
-                                    },
-                                    "required": [
-                                        "id",
-                                        "modality",
-                                        "artifact"
-                                    ]
+                                    "$ref": "#/components/schemas/TextArtifactPart"
                                 }
                             ]
                         }
@@ -14163,7 +14081,7 @@
                 ]
             },
             "AudioAnnotated": {
-                "description": "Detail of an annotation: what became known about an entity besides a\ndecision about it.\n\nEach field that is set gives the entity that value; one left unset keeps\nwhat the entity had. An annotation decides nothing about redaction: it\nplaces the entity in another coordinate space for the same content (a\nchunk's finding in its document, a reviewer's mark resolved to the span it\ncovers), shifts where it matched in the text it was recognized in, or\ndescribes it (its language, its coreference cluster).",
+                "description": "Detail of an annotation: what became known about an entity, not a decision.\n\nEach field that is set gives the entity that value; one left unset keeps\nwhat the entity had. An annotation decides nothing about redaction: it\nplaces the entity in another coordinate space for the same content (a\nchunk's finding in its document, a reviewer's mark resolved to the span it\ncovers), shifts where it matched in the text it was recognized in, or\ndescribes it (its language, its coreference cluster).",
                 "type": "object",
                 "properties": {
                     "coref": {
@@ -14183,6 +14101,30 @@
                         "$ref": "#/components/schemas/Range_of_uint"
                     }
                 }
+            },
+            "AudioArtifactPart": {
+                "type": "object",
+                "properties": {
+                    "artifact": {
+                        "$ref": "#/components/schemas/Transcription"
+                    },
+                    "id": {
+                        "type": "array",
+                        "items": {
+                            "type": "string"
+                        },
+                        "minItems": 1
+                    },
+                    "modality": {
+                        "type": "string",
+                        "const": "audio"
+                    }
+                },
+                "required": [
+                    "id",
+                    "modality",
+                    "artifact"
+                ]
             },
             "AudioAuditEvent": {
                 "description": "One node of an entity's audit DAG: something that happened to the entity.\n\nIt records the effect on confidence and its tamper-evident links.\n\nEvents are recorded on an entity's [`AuditLog`], forming the full audit\ntrail of its life: each recognizer that found it, the fusion that\njoined them, any score calibration, and the redaction that hid it. The\nuniform spine (resulting score, when) is the same for every event; the\n[`kind`] carries the event-specific detail, who acted (read whatever the\nkind with [`actor`]), *and* the explanation of why the event happened.\n\nEach event links to its [`parents`] by their [`hash`]: a birth event (a\nrecognition or a reviewer's inclusion) has no parents, a normal step has\none, and a [fusion](crate::entity::Entity::fuse) has several. Its own\n[`hash`] folds the payload together with the parents' hashes, so altering\nany event breaks every event downstream of it: [`AuditLog::verify`] walks\nthe DAG and reports the first break.\n\n`entity.confidence` always equals the [`confidence`] of the most recent\nevent. The confidence *flowing in* is not stored: it is the parents'\n[`confidence`], recovered from the DAG.\n\n[`AuditLog`]: crate::entity::audit::AuditLog\n[`AuditLog::verify`]: crate::entity::audit::AuditLog::verify\n[`kind`]: AuditEvent::kind\n[`actor`]: AuditEvent::actor\n[`parents`]: AuditEvent::parents\n[`hash`]: AuditEvent::hash\n[`confidence`]: AuditEvent::confidence",
@@ -14642,7 +14584,7 @@
                 ]
             },
             "AudioFused": {
-                "description": "Several detections of the same finding were fused into this one entity,\nlocated at the span that covers them all.",
+                "description": "Several detections of the same finding, fused into this one entity.\n\nIt is located at the span that covers them all.",
                 "type": "object",
                 "properties": {
                     "location": {
@@ -14685,7 +14627,7 @@
                 ]
             },
             "AudioIncluded": {
-                "description": "A reviewer's inclusion: an entity of `label` at `location` that detection\nmissed (a false negative). It starts the entity's trail, never follows a\nbirth, and the entity is redacted like any detected one.",
+                "description": "A reviewer's inclusion: an entity at `location` that detection missed.\n\nA false negative. It starts the entity's trail, never follows a birth, and\nthe entity is redacted like any detected one.",
                 "type": "object",
                 "properties": {
                     "attribution": {
@@ -14741,7 +14683,7 @@
                 ]
             },
             "AudioManual": {
-                "description": "A reviewer's decision about an entity: they suppressed, confirmed,\nrelabelled, or relocated it.\n\nIts provenance is a person's decision, not a recognizer's, so the trail\nrecords who made it, what it set, and *why* (an [`Attribution`], when\nsupplied).",
+                "description": "A reviewer's decision to suppress, confirm, relabel, or relocate an entity.\n\nIts provenance is a person's decision, not a recognizer's, so the trail\nrecords who made it, what it set, and *why* (an [`Attribution`], when\nsupplied).",
                 "type": "object",
                 "properties": {
                     "attribution": {
@@ -14878,7 +14820,7 @@
                 ]
             },
             "AudioPattern": {
-                "description": "Detail of a pattern or dictionary recognition: what it found, where, and by\nwhich rule.\n\nThe [`PatternRule`] in `rule` of the `recognizer` matched `label` at\n`location`.",
+                "description": "Detail of a pattern or dictionary recognition: what, where, and by which\nrule.\n\nThe [`PatternRule`] in `rule` of the `recognizer` matched `label` at\n`location`.",
                 "type": "object",
                 "properties": {
                     "label": {
@@ -14926,7 +14868,7 @@
                 ]
             },
             "AudioRedacted": {
-                "description": "The redaction *execution*: the entity was hidden by applying the decision\na [`Selected`] event records, at a location.\n\nIt names that selection event by its hash, so which operator ran, why, and\nhow much its output leaks are read from the decision itself, see\n[`AuditLog::applied_selection`]. [`AuditLog::verify`] checks the link names\nan earlier selection event on the same trail. `location` is where the\noperator wrote: the entity's location, with a mark resolved to the span it\ncovers.\n\n[`AuditLog::applied_selection`]: crate::entity::audit::AuditLog::applied_selection\n[`AuditLog::verify`]: crate::entity::audit::AuditLog::verify",
+                "description": "The redaction *execution*: the entity was hidden as a [`Selected`] event\ndecided.\n\nIt records the location the operator wrote.\n\nIt names that selection event by its hash, so which operator ran, why, and\nhow much its output leaks are read from the decision itself, see\n[`AuditLog::applied_selection`]. [`AuditLog::verify`] checks the link names\nan earlier selection event on the same trail. `location` is where the\noperator wrote: the entity's location, with a mark resolved to the span it\ncovers.\n\n[`AuditLog::applied_selection`]: crate::entity::audit::AuditLog::applied_selection\n[`AuditLog::verify`]: crate::entity::audit::AuditLog::verify",
                 "type": "object",
                 "properties": {
                     "location": {
@@ -15059,6 +15001,33 @@
                     "keyword"
                 ]
             },
+            "AudioReportPart": {
+                "type": "object",
+                "properties": {
+                    "entities": {
+                        "type": "array",
+                        "items": {
+                            "$ref": "#/components/schemas/AudioEntity"
+                        }
+                    },
+                    "id": {
+                        "type": "array",
+                        "items": {
+                            "type": "string"
+                        },
+                        "minItems": 1
+                    },
+                    "modality": {
+                        "type": "string",
+                        "const": "audio"
+                    }
+                },
+                "required": [
+                    "id",
+                    "modality",
+                    "entities"
+                ]
+            },
             "AudioRetag": {
                 "description": "Correct what an existing detection *is* or *covers*, then redact\nit under the policy set as corrected.\n\nA reviewer fixing recognition's mistake rather than overriding\nits consequence. Retagging into a label the policy does not cover\nleaves the entity alone, exactly as if it had been detected that\nway \u2014 which is why it is auditable rather than a mutable field.",
                 "type": "object",
@@ -15086,7 +15055,7 @@
                 ]
             },
             "Audit": {
-                "description": "What detection found in one document.\n\nWraps elide's [`Report`] with what anonymize replays and elide\ndoes not model: the recognition [`DocumentContext`] the entities\nwere scored against, the vocabularies the request introduced, how\nthe document decoded, and which recognizers it selected.\n\nReviewer edits are not here. They are the caller's own input,\napplied to the report before anonymize\n([`EditSet::apply`](crate::entity::EditSet::apply)), so an audit\ncarries what analysis found *as amended* rather than the\namendments themselves.\n\n# Serialization\n\n[`Serialize`] but deliberately **not** `Deserialize`: a\nserialized report tags entity groups by modality *name*, so\nrebuilding one needs the registry [`Engine`] holds. Read an\naudit back with [`Engine::deserialize_audit`].\n\n# Schema\n\nGenerate under the **serialize** contract\n([`SchemaSettings::for_serialize`]). Fields that are\n`skip_serializing_if` are optional only under that contract \u2014\n`schema_for!` defaults to deserialize and declares them\nrequired, so a generated client would reject responses this\ncrate really emits.\n\n[`Engine`]: crate::Engine\n[`Engine::deserialize_audit`]: crate::Engine::deserialize_audit\n[`Report`]: elide::Report\n[`SchemaSettings::for_serialize`]: schemars::generate::SchemaSettings::for_serialize",
+                "description": "What detection found in one document.\n\nWraps elide's [`Report`] with what anonymize replays and elide\ndoes not model: the recognition [`DocumentContext`] the entities\nwere scored against, the vocabularies the request introduced, how\nthe document decoded, and which recognizers it selected.\n\nReviewer edits are not here. They are the caller's own input,\napplied to the report before anonymize\n([`EditSet::apply`](crate::entity::EditSet::apply)), so an audit\ncarries what analysis found *as amended* rather than the\namendments themselves.\n\n# Serialization\n\n[`Serialize`] but deliberately **not** `Deserialize`: reading\none back checks it against its digest, so it returns through\n[`Audit::restore`], which takes the digest it had when written.\n\n# Schema\n\nGenerate under the **serialize** contract\n([`SchemaSettings::for_serialize`]). Fields that are\n`skip_serializing_if` are optional only under that contract \u2014\n`schema_for!` defaults to deserialize and declares them\nrequired, so a generated client would reject responses this\ncrate really emits.\n\n[`Report`]: elide::Report\n[`SchemaSettings::for_serialize`]: schemars::generate::SchemaSettings::for_serialize",
                 "type": "object",
                 "properties": {
                     "codec": {
@@ -15140,7 +15109,7 @@
                 "type": "string"
             },
             "AuthCapabilities": {
-                "description": "The sign-in methods this deployment offers.\n\nLets a client render the login screen without probing: one ordered list of\nthe identity providers a person can sign in with \u2014 `password`, plus exactly\nthe OIDC providers (`google`, `microsoft`, ...) whose apps are configured on\nthe server. This is pre-authentication reference data, so the endpoint is\nunauthenticated.",
+                "description": "The sign-in methods this deployment offers, and whether it accepts sign-ups.\n\nLets a client render the login screen without probing: one ordered list of\nthe identity providers a person can sign in with \u2014 `password`, plus exactly\nthe OIDC providers (`google`, `microsoft`, ...) whose apps are configured on\nthe server \u2014 and whether new accounts can be created. This is\npre-authentication reference data, so the endpoint is unauthenticated.",
                 "type": "object",
                 "properties": {
                     "methods": {
@@ -15149,10 +15118,15 @@
                         "items": {
                             "$ref": "#/components/schemas/IdentityProvider"
                         }
+                    },
+                    "signupEnabled": {
+                        "description": "Whether new accounts can be created, by password sign-up or by a first\nsign-in with an OIDC provider. When `false`, only existing accounts can\nsign in, so a client should hide its sign-up form.",
+                        "type": "boolean"
                     }
                 },
                 "required": [
-                    "methods"
+                    "methods",
+                    "signupEnabled"
                 ]
             },
             "AuthenticatedProvider": {
@@ -15306,7 +15280,7 @@
                 ]
             },
             "Calibrated": {
-                "description": "The entity's confidence was rescaled by the factor its recognizer's\ncalibration gives its label.",
+                "description": "The confidence was rescaled by the recognizer's calibration for the label.",
                 "type": "object",
                 "properties": {
                     "factor": {
@@ -15866,7 +15840,9 @@
                                 "items": {
                                     "type": "string",
                                     "format": "uuid"
-                                }
+                                },
+                                "maxItems": 128,
+                                "minItems": 1
                             },
                             "source": {
                                 "type": "string",
@@ -15887,7 +15863,9 @@
                                 "type": "array",
                                 "items": {
                                     "type": "string"
-                                }
+                                },
+                                "maxItems": 128,
+                                "minItems": 1
                             },
                             "source": {
                                 "type": "string",
@@ -16033,10 +16011,6 @@
                 "description": "Request payload to open a review on a document.",
                 "type": "object",
                 "properties": {
-                    "detectionId": {
-                        "description": "The detection the review opens against (its subject); omit to open a draft\nwith no detection yet.",
-                        "$ref": "#/components/schemas/DetectionId"
-                    },
                     "displayName": {
                         "description": "The review's title (1-255 characters).",
                         "type": "string",
@@ -16112,7 +16086,8 @@
                         "description": "The maximum number of records to return (1-100, default: 20).",
                         "type": "integer",
                         "format": "uint32",
-                        "minimum": 0
+                        "maximum": 100,
+                        "minimum": 1
                     }
                 }
             },
@@ -16754,7 +16729,7 @@
                 "minimum": 0
             },
             "Dropped": {
-                "description": "Detection left this entity out of its findings: a layer rejected it, or\nanother entity superseded it.\n\nThe entity is kept, so the trail says why it is missing, but redaction\nleaves it alone unless a reviewer confirms it, see\n[`AuditLog::is_suppressed`].\n\n[`AuditLog::is_suppressed`]: crate::entity::audit::AuditLog::is_suppressed",
+                "description": "Detection left this entity out: a layer rejected it, or another superseded\nit.\n\nThe entity is kept, so the trail says why it is missing, but redaction\nleaves it alone unless a reviewer confirms it, see\n[`AuditLog::is_suppressed`].\n\n[`AuditLog::is_suppressed`]: crate::entity::audit::AuditLog::is_suppressed",
                 "type": "object",
                 "properties": {
                     "by": {
@@ -17165,7 +17140,7 @@
                 ]
             },
             "HealthStatus": {
-                "description": "Operational status of a service component.",
+                "description": "Operational status of a service component, ordered from best to worst, so the\nworst of several is their `max`.",
                 "oneOf": [
                     {
                         "description": "Component is operating normally.",
@@ -17568,7 +17543,7 @@
                 ]
             },
             "ImageAnnotated": {
-                "description": "Detail of an annotation: what became known about an entity besides a\ndecision about it.\n\nEach field that is set gives the entity that value; one left unset keeps\nwhat the entity had. An annotation decides nothing about redaction: it\nplaces the entity in another coordinate space for the same content (a\nchunk's finding in its document, a reviewer's mark resolved to the span it\ncovers), shifts where it matched in the text it was recognized in, or\ndescribes it (its language, its coreference cluster).",
+                "description": "Detail of an annotation: what became known about an entity, not a decision.\n\nEach field that is set gives the entity that value; one left unset keeps\nwhat the entity had. An annotation decides nothing about redaction: it\nplaces the entity in another coordinate space for the same content (a\nchunk's finding in its document, a reviewer's mark resolved to the span it\ncovers), shifts where it matched in the text it was recognized in, or\ndescribes it (its language, its coreference cluster).",
                 "type": "object",
                 "properties": {
                     "coref": {
@@ -17588,6 +17563,30 @@
                         "$ref": "#/components/schemas/Range_of_uint"
                     }
                 }
+            },
+            "ImageArtifactPart": {
+                "type": "object",
+                "properties": {
+                    "artifact": {
+                        "$ref": "#/components/schemas/Layout"
+                    },
+                    "id": {
+                        "type": "array",
+                        "items": {
+                            "type": "string"
+                        },
+                        "minItems": 1
+                    },
+                    "modality": {
+                        "type": "string",
+                        "const": "image"
+                    }
+                },
+                "required": [
+                    "id",
+                    "modality",
+                    "artifact"
+                ]
             },
             "ImageAuditEvent": {
                 "description": "One node of an entity's audit DAG: something that happened to the entity.\n\nIt records the effect on confidence and its tamper-evident links.\n\nEvents are recorded on an entity's [`AuditLog`], forming the full audit\ntrail of its life: each recognizer that found it, the fusion that\njoined them, any score calibration, and the redaction that hid it. The\nuniform spine (resulting score, when) is the same for every event; the\n[`kind`] carries the event-specific detail, who acted (read whatever the\nkind with [`actor`]), *and* the explanation of why the event happened.\n\nEach event links to its [`parents`] by their [`hash`]: a birth event (a\nrecognition or a reviewer's inclusion) has no parents, a normal step has\none, and a [fusion](crate::entity::Entity::fuse) has several. Its own\n[`hash`] folds the payload together with the parents' hashes, so altering\nany event breaks every event downstream of it: [`AuditLog::verify`] walks\nthe DAG and reports the first break.\n\n`entity.confidence` always equals the [`confidence`] of the most recent\nevent. The confidence *flowing in* is not stored: it is the parents'\n[`confidence`], recovered from the DAG.\n\n[`AuditLog`]: crate::entity::audit::AuditLog\n[`AuditLog::verify`]: crate::entity::audit::AuditLog::verify\n[`kind`]: AuditEvent::kind\n[`actor`]: AuditEvent::actor\n[`parents`]: AuditEvent::parents\n[`hash`]: AuditEvent::hash\n[`confidence`]: AuditEvent::confidence",
@@ -18047,7 +18046,7 @@
                 ]
             },
             "ImageFused": {
-                "description": "Several detections of the same finding were fused into this one entity,\nlocated at the span that covers them all.",
+                "description": "Several detections of the same finding, fused into this one entity.\n\nIt is located at the span that covers them all.",
                 "type": "object",
                 "properties": {
                     "location": {
@@ -18090,7 +18089,7 @@
                 ]
             },
             "ImageIncluded": {
-                "description": "A reviewer's inclusion: an entity of `label` at `location` that detection\nmissed (a false negative). It starts the entity's trail, never follows a\nbirth, and the entity is redacted like any detected one.",
+                "description": "A reviewer's inclusion: an entity at `location` that detection missed.\n\nA false negative. It starts the entity's trail, never follows a birth, and\nthe entity is redacted like any detected one.",
                 "type": "object",
                 "properties": {
                     "attribution": {
@@ -18152,7 +18151,7 @@
                 ]
             },
             "ImageManual": {
-                "description": "A reviewer's decision about an entity: they suppressed, confirmed,\nrelabelled, or relocated it.\n\nIts provenance is a person's decision, not a recognizer's, so the trail\nrecords who made it, what it set, and *why* (an [`Attribution`], when\nsupplied).",
+                "description": "A reviewer's decision to suppress, confirm, relabel, or relocate an entity.\n\nIts provenance is a person's decision, not a recognizer's, so the trail\nrecords who made it, what it set, and *why* (an [`Attribution`], when\nsupplied).",
                 "type": "object",
                 "properties": {
                     "attribution": {
@@ -18289,7 +18288,7 @@
                 ]
             },
             "ImagePattern": {
-                "description": "Detail of a pattern or dictionary recognition: what it found, where, and by\nwhich rule.\n\nThe [`PatternRule`] in `rule` of the `recognizer` matched `label` at\n`location`.",
+                "description": "Detail of a pattern or dictionary recognition: what, where, and by which\nrule.\n\nThe [`PatternRule`] in `rule` of the `recognizer` matched `label` at\n`location`.",
                 "type": "object",
                 "properties": {
                     "label": {
@@ -18337,7 +18336,7 @@
                 ]
             },
             "ImageRedacted": {
-                "description": "The redaction *execution*: the entity was hidden by applying the decision\na [`Selected`] event records, at a location.\n\nIt names that selection event by its hash, so which operator ran, why, and\nhow much its output leaks are read from the decision itself, see\n[`AuditLog::applied_selection`]. [`AuditLog::verify`] checks the link names\nan earlier selection event on the same trail. `location` is where the\noperator wrote: the entity's location, with a mark resolved to the span it\ncovers.\n\n[`AuditLog::applied_selection`]: crate::entity::audit::AuditLog::applied_selection\n[`AuditLog::verify`]: crate::entity::audit::AuditLog::verify",
+                "description": "The redaction *execution*: the entity was hidden as a [`Selected`] event\ndecided.\n\nIt records the location the operator wrote.\n\nIt names that selection event by its hash, so which operator ran, why, and\nhow much its output leaks are read from the decision itself, see\n[`AuditLog::applied_selection`]. [`AuditLog::verify`] checks the link names\nan earlier selection event on the same trail. `location` is where the\noperator wrote: the entity's location, with a mark resolved to the span it\ncovers.\n\n[`AuditLog::applied_selection`]: crate::entity::audit::AuditLog::applied_selection\n[`AuditLog::verify`]: crate::entity::audit::AuditLog::verify",
                 "type": "object",
                 "properties": {
                     "location": {
@@ -18473,6 +18472,33 @@
                 "required": [
                     "recognizer",
                     "keyword"
+                ]
+            },
+            "ImageReportPart": {
+                "type": "object",
+                "properties": {
+                    "entities": {
+                        "type": "array",
+                        "items": {
+                            "$ref": "#/components/schemas/ImageEntity"
+                        }
+                    },
+                    "id": {
+                        "type": "array",
+                        "items": {
+                            "type": "string"
+                        },
+                        "minItems": 1
+                    },
+                    "modality": {
+                        "type": "string",
+                        "const": "image"
+                    }
+                },
+                "required": [
+                    "id",
+                    "modality",
+                    "entities"
                 ]
             },
             "ImageRetag": {
@@ -19140,7 +19166,7 @@
                 ]
             },
             "MetadataAnnotated": {
-                "description": "Detail of an annotation: what became known about an entity besides a\ndecision about it.\n\nEach field that is set gives the entity that value; one left unset keeps\nwhat the entity had. An annotation decides nothing about redaction: it\nplaces the entity in another coordinate space for the same content (a\nchunk's finding in its document, a reviewer's mark resolved to the span it\ncovers), shifts where it matched in the text it was recognized in, or\ndescribes it (its language, its coreference cluster).",
+                "description": "Detail of an annotation: what became known about an entity, not a decision.\n\nEach field that is set gives the entity that value; one left unset keeps\nwhat the entity had. An annotation decides nothing about redaction: it\nplaces the entity in another coordinate space for the same content (a\nchunk's finding in its document, a reviewer's mark resolved to the span it\ncovers), shifts where it matched in the text it was recognized in, or\ndescribes it (its language, its coreference cluster).",
                 "type": "object",
                 "properties": {
                     "coref": {
@@ -19560,7 +19586,7 @@
                 ]
             },
             "MetadataFused": {
-                "description": "Several detections of the same finding were fused into this one entity,\nlocated at the span that covers them all.",
+                "description": "Several detections of the same finding, fused into this one entity.\n\nIt is located at the span that covers them all.",
                 "type": "object",
                 "properties": {
                     "location": {
@@ -19603,7 +19629,7 @@
                 ]
             },
             "MetadataIncluded": {
-                "description": "A reviewer's inclusion: an entity of `label` at `location` that detection\nmissed (a false negative). It starts the entity's trail, never follows a\nbirth, and the entity is redacted like any detected one.",
+                "description": "A reviewer's inclusion: an entity at `location` that detection missed.\n\nA false negative. It starts the entity's trail, never follows a birth, and\nthe entity is redacted like any detected one.",
                 "type": "object",
                 "properties": {
                     "attribution": {
@@ -19655,7 +19681,7 @@
                 ]
             },
             "MetadataManual": {
-                "description": "A reviewer's decision about an entity: they suppressed, confirmed,\nrelabelled, or relocated it.\n\nIts provenance is a person's decision, not a recognizer's, so the trail\nrecords who made it, what it set, and *why* (an [`Attribution`], when\nsupplied).",
+                "description": "A reviewer's decision to suppress, confirm, relabel, or relocate an entity.\n\nIts provenance is a person's decision, not a recognizer's, so the trail\nrecords who made it, what it set, and *why* (an [`Attribution`], when\nsupplied).",
                 "type": "object",
                 "properties": {
                     "attribution": {
@@ -19792,7 +19818,7 @@
                 ]
             },
             "MetadataPattern": {
-                "description": "Detail of a pattern or dictionary recognition: what it found, where, and by\nwhich rule.\n\nThe [`PatternRule`] in `rule` of the `recognizer` matched `label` at\n`location`.",
+                "description": "Detail of a pattern or dictionary recognition: what, where, and by which\nrule.\n\nThe [`PatternRule`] in `rule` of the `recognizer` matched `label` at\n`location`.",
                 "type": "object",
                 "properties": {
                     "label": {
@@ -19840,7 +19866,7 @@
                 ]
             },
             "MetadataRedacted": {
-                "description": "The redaction *execution*: the entity was hidden by applying the decision\na [`Selected`] event records, at a location.\n\nIt names that selection event by its hash, so which operator ran, why, and\nhow much its output leaks are read from the decision itself, see\n[`AuditLog::applied_selection`]. [`AuditLog::verify`] checks the link names\nan earlier selection event on the same trail. `location` is where the\noperator wrote: the entity's location, with a mark resolved to the span it\ncovers.\n\n[`AuditLog::applied_selection`]: crate::entity::audit::AuditLog::applied_selection\n[`AuditLog::verify`]: crate::entity::audit::AuditLog::verify",
+                "description": "The redaction *execution*: the entity was hidden as a [`Selected`] event\ndecided.\n\nIt records the location the operator wrote.\n\nIt names that selection event by its hash, so which operator ran, why, and\nhow much its output leaks are read from the decision itself, see\n[`AuditLog::applied_selection`]. [`AuditLog::verify`] checks the link names\nan earlier selection event on the same trail. `location` is where the\noperator wrote: the entity's location, with a mark resolved to the span it\ncovers.\n\n[`AuditLog::applied_selection`]: crate::entity::audit::AuditLog::applied_selection\n[`AuditLog::verify`]: crate::entity::audit::AuditLog::verify",
                 "type": "object",
                 "properties": {
                     "location": {
@@ -19893,6 +19919,33 @@
                 "required": [
                     "recognizer",
                     "keyword"
+                ]
+            },
+            "MetadataReportPart": {
+                "type": "object",
+                "properties": {
+                    "entities": {
+                        "type": "array",
+                        "items": {
+                            "$ref": "#/components/schemas/MetadataEntity"
+                        }
+                    },
+                    "id": {
+                        "type": "array",
+                        "items": {
+                            "type": "string"
+                        },
+                        "minItems": 1
+                    },
+                    "modality": {
+                        "type": "string",
+                        "const": "metadata"
+                    }
+                },
+                "required": [
+                    "id",
+                    "modality",
+                    "entities"
                 ]
             },
             "ModalityRedactions": {
@@ -20501,7 +20554,21 @@
                 ]
             },
             "PolicyTemplate": {
-                "description": "A regulatory posture this crate ships a [`Template`] for.\n\nSerialises as an internally-tagged object under `kind`,\nmatching the house pattern for option-bearing enums\n(`Predicate`, `TextRedaction`). A caller\nwire-picks a template as\n`{\"kind\": \"hipaa_safe_harbor\"}` or, for variants with\noperator options,\n`{\"kind\": \"pci_dss_pan\", \"render\": \"hmac_sha256\"}`.",
+                "description": "A regulatory posture this crate ships a [`Template`] for.\n\nSerialises as an internally-tagged object under `kind`,\nmatching the house pattern for option-bearing enums\n(`Predicate`, `TextRedaction`); a variant's options sit beside\nit, and an option that is itself tagged nests. The schema\ncarries typed examples, so they track the variants.\n\n`kind` names the posture, not a [`Template::id`]: one posture\nyields different templates depending on its options.",
+                "examples": [
+                    {
+                        "accounts": "standard",
+                        "kind": "hipaa_deidentification",
+                        "method": "safe_harbor"
+                    },
+                    {
+                        "kind": "pci_dss",
+                        "part": {
+                            "part": "pan_render",
+                            "render": "hmac_sha256"
+                        }
+                    }
+                ],
                 "oneOf": [
                     {
                         "description": "HIPAA \u00a7164.514 de-identification.",
@@ -21078,11 +21145,12 @@
                 "pattern": "^redaction_[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$"
             },
             "RedactionKey": {
-                "description": "A 32-byte key, base64-encoded.",
+                "description": "A 32-byte key, base64-encoded with padding.",
                 "type": "string",
                 "format": "byte",
                 "maxLength": 44,
-                "minLength": 44
+                "minLength": 44,
+                "pattern": "^[A-Za-z0-9+/]{42}[AEIMQUYcgkosw048]=$"
             },
             "RegisteredRecognizer": {
                 "description": "Public view of one recognizer in the engine's NER or LLM\nlineup.\n\nCarries the name a request's allowlist picks by, an optional\nhuman-readable description, and a provider slug identifying\nthe backend kind. Connection details and (future)\ncredentials stay in the private `NerConfig` / `LlmConfig`.\n\nOwned rather than borrowing from the engine so callers can\ncarry the value past the borrow that produced it. Cloning is\ncheap: [`HipStr`] shares the backing string via an `Arc`\nheader.",
@@ -21156,143 +21224,30 @@
                         "type": "array",
                         "items": {
                             "discriminator": {
+                                "mapping": {
+                                    "audio": "#/components/schemas/AudioReportPart",
+                                    "image": "#/components/schemas/ImageReportPart",
+                                    "metadata": "#/components/schemas/MetadataReportPart",
+                                    "tabular": "#/components/schemas/TabularReportPart",
+                                    "text": "#/components/schemas/TextReportPart"
+                                },
                                 "propertyName": "modality"
                             },
                             "oneOf": [
                                 {
-                                    "type": "object",
-                                    "properties": {
-                                        "entities": {
-                                            "type": "array",
-                                            "items": {
-                                                "$ref": "#/components/schemas/TextEntity"
-                                            }
-                                        },
-                                        "id": {
-                                            "type": "array",
-                                            "items": {
-                                                "type": "string"
-                                            },
-                                            "minItems": 1
-                                        },
-                                        "modality": {
-                                            "type": "string",
-                                            "const": "text"
-                                        }
-                                    },
-                                    "required": [
-                                        "id",
-                                        "modality",
-                                        "entities"
-                                    ]
+                                    "$ref": "#/components/schemas/AudioReportPart"
                                 },
                                 {
-                                    "type": "object",
-                                    "properties": {
-                                        "entities": {
-                                            "type": "array",
-                                            "items": {
-                                                "$ref": "#/components/schemas/MetadataEntity"
-                                            }
-                                        },
-                                        "id": {
-                                            "type": "array",
-                                            "items": {
-                                                "type": "string"
-                                            },
-                                            "minItems": 1
-                                        },
-                                        "modality": {
-                                            "type": "string",
-                                            "const": "metadata"
-                                        }
-                                    },
-                                    "required": [
-                                        "id",
-                                        "modality",
-                                        "entities"
-                                    ]
+                                    "$ref": "#/components/schemas/ImageReportPart"
                                 },
                                 {
-                                    "type": "object",
-                                    "properties": {
-                                        "entities": {
-                                            "type": "array",
-                                            "items": {
-                                                "$ref": "#/components/schemas/ImageEntity"
-                                            }
-                                        },
-                                        "id": {
-                                            "type": "array",
-                                            "items": {
-                                                "type": "string"
-                                            },
-                                            "minItems": 1
-                                        },
-                                        "modality": {
-                                            "type": "string",
-                                            "const": "image"
-                                        }
-                                    },
-                                    "required": [
-                                        "id",
-                                        "modality",
-                                        "entities"
-                                    ]
+                                    "$ref": "#/components/schemas/MetadataReportPart"
                                 },
                                 {
-                                    "type": "object",
-                                    "properties": {
-                                        "entities": {
-                                            "type": "array",
-                                            "items": {
-                                                "$ref": "#/components/schemas/AudioEntity"
-                                            }
-                                        },
-                                        "id": {
-                                            "type": "array",
-                                            "items": {
-                                                "type": "string"
-                                            },
-                                            "minItems": 1
-                                        },
-                                        "modality": {
-                                            "type": "string",
-                                            "const": "audio"
-                                        }
-                                    },
-                                    "required": [
-                                        "id",
-                                        "modality",
-                                        "entities"
-                                    ]
+                                    "$ref": "#/components/schemas/TabularReportPart"
                                 },
                                 {
-                                    "type": "object",
-                                    "properties": {
-                                        "entities": {
-                                            "type": "array",
-                                            "items": {
-                                                "$ref": "#/components/schemas/TabularEntity"
-                                            }
-                                        },
-                                        "id": {
-                                            "type": "array",
-                                            "items": {
-                                                "type": "string"
-                                            },
-                                            "minItems": 1
-                                        },
-                                        "modality": {
-                                            "type": "string",
-                                            "const": "tabular"
-                                        }
-                                    },
-                                    "required": [
-                                        "id",
-                                        "modality",
-                                        "entities"
-                                    ]
+                                    "$ref": "#/components/schemas/TextReportPart"
                                 }
                             ]
                         }
@@ -21552,10 +21507,10 @@
                 ]
             },
             "ReviewEventKind": {
-                "description": "The kind of a non-message entry in a review's timeline.\n\nCorresponds to the `REVIEW_EVENT_KIND` `PostgreSQL` enum. A review's stream\ninterleaves comments (messages) with these events: the lifecycle (opened,\nrenamed, submitted, changes requested, approved, reopened), re-detection, and\nassignment changes.",
+                "description": "The kind of a non-message entry in a review's timeline.\n\nCorresponds to the `REVIEW_EVENT_KIND` `PostgreSQL` enum. A review's stream\ninterleaves comments (messages) with these events: the lifecycle (opened,\nrenamed, submitted, changes requested, approved, reopened) and assignment\nchanges.",
                 "oneOf": [
                     {
-                        "description": "The review was opened. Its target carries the initial detection id, when\nthe review was opened against one.",
+                        "description": "The review was opened.",
                         "type": "string",
                         "const": "review.opened"
                     },
@@ -21563,11 +21518,6 @@
                         "description": "The review's display name was changed.",
                         "type": "string",
                         "const": "review.renamed"
-                    },
-                    {
-                        "description": "The review was repointed at a newer detection (the document was\nre-detected). Its target carries the new detection id.",
-                        "type": "string",
-                        "const": "review.redetected"
                     },
                     {
                         "description": "The review was assigned to a reviewer.",
@@ -21590,7 +21540,7 @@
                         "const": "review.changes_requested"
                     },
                     {
-                        "description": "A reviewer approved the review (quorum may require more approvals). Its\ntarget carries the approved output redaction id, when one was named.",
+                        "description": "A reviewer approved one redaction of the review's document (quorum may\nrequire more approvals of it). Its target carries that redaction id.",
                         "type": "string",
                         "const": "review.approved"
                     },
@@ -21915,7 +21865,7 @@
                 ]
             },
             "StorageConfig": {
-                "description": "A fully-typed object-store connection configuration.\n\nThe `provider` tag selects the variant and thereby the credential shape, so\nan S3 connection cannot carry Azure credentials. Each variant carries a\nshared optional `root_path` and a nested `credentials` object, giving a wire\nshape like\n`{ \"provider\": \"s3\", \"rootPath\": \"in/\", \"credentials\": { \"bucket\": \"b\", \"accessKeyId\": \"...\" } }`.\n\nSecrets are masked in [`Debug`]; serialization exists only to persist the\nconfig encrypted at rest, never to return it in API responses.",
+                "description": "A fully-typed object-store connection configuration.\n\nThe `provider` tag selects the variant and thereby the credential shape, so\nan S3 connection cannot carry Azure credentials. Each variant carries a\nshared optional `root_path` and a nested `credentials` object, giving a wire\nshape like\n`{ \"provider\": \"s3\", \"rootPath\": \"in/\", \"credentials\": { \"bucket\": \"b\", \"accessKeyId\": \"...\", \"secretAccessKey\": \"...\" } }`.\n\nSecrets are masked in [`Debug`]; serialization exists only to persist the\nconfig encrypted at rest, never to return it in API responses.",
                 "oneOf": [
                     {
                         "description": "S3-compatible provider (AWS S3, `MinIO`, and so on).",
@@ -22198,7 +22148,7 @@
                 ]
             },
             "TabularAnnotated": {
-                "description": "Detail of an annotation: what became known about an entity besides a\ndecision about it.\n\nEach field that is set gives the entity that value; one left unset keeps\nwhat the entity had. An annotation decides nothing about redaction: it\nplaces the entity in another coordinate space for the same content (a\nchunk's finding in its document, a reviewer's mark resolved to the span it\ncovers), shifts where it matched in the text it was recognized in, or\ndescribes it (its language, its coreference cluster).",
+                "description": "Detail of an annotation: what became known about an entity, not a decision.\n\nEach field that is set gives the entity that value; one left unset keeps\nwhat the entity had. An annotation decides nothing about redaction: it\nplaces the entity in another coordinate space for the same content (a\nchunk's finding in its document, a reviewer's mark resolved to the span it\ncovers), shifts where it matched in the text it was recognized in, or\ndescribes it (its language, its coreference cluster).",
                 "type": "object",
                 "properties": {
                     "coref": {
@@ -22218,6 +22168,30 @@
                         "$ref": "#/components/schemas/Range_of_uint"
                     }
                 }
+            },
+            "TabularArtifactPart": {
+                "type": "object",
+                "properties": {
+                    "artifact": {
+                        "$ref": "#/components/schemas/Tokens"
+                    },
+                    "id": {
+                        "type": "array",
+                        "items": {
+                            "type": "string"
+                        },
+                        "minItems": 1
+                    },
+                    "modality": {
+                        "type": "string",
+                        "const": "tabular"
+                    }
+                },
+                "required": [
+                    "id",
+                    "modality",
+                    "artifact"
+                ]
             },
             "TabularAuditEvent": {
                 "description": "One node of an entity's audit DAG: something that happened to the entity.\n\nIt records the effect on confidence and its tamper-evident links.\n\nEvents are recorded on an entity's [`AuditLog`], forming the full audit\ntrail of its life: each recognizer that found it, the fusion that\njoined them, any score calibration, and the redaction that hid it. The\nuniform spine (resulting score, when) is the same for every event; the\n[`kind`] carries the event-specific detail, who acted (read whatever the\nkind with [`actor`]), *and* the explanation of why the event happened.\n\nEach event links to its [`parents`] by their [`hash`]: a birth event (a\nrecognition or a reviewer's inclusion) has no parents, a normal step has\none, and a [fusion](crate::entity::Entity::fuse) has several. Its own\n[`hash`] folds the payload together with the parents' hashes, so altering\nany event breaks every event downstream of it: [`AuditLog::verify`] walks\nthe DAG and reports the first break.\n\n`entity.confidence` always equals the [`confidence`] of the most recent\nevent. The confidence *flowing in* is not stored: it is the parents'\n[`confidence`], recovered from the DAG.\n\n[`AuditLog`]: crate::entity::audit::AuditLog\n[`AuditLog::verify`]: crate::entity::audit::AuditLog::verify\n[`kind`]: AuditEvent::kind\n[`actor`]: AuditEvent::actor\n[`parents`]: AuditEvent::parents\n[`hash`]: AuditEvent::hash\n[`confidence`]: AuditEvent::confidence",
@@ -22677,7 +22651,7 @@
                 ]
             },
             "TabularFused": {
-                "description": "Several detections of the same finding were fused into this one entity,\nlocated at the span that covers them all.",
+                "description": "Several detections of the same finding, fused into this one entity.\n\nIt is located at the span that covers them all.",
                 "type": "object",
                 "properties": {
                     "location": {
@@ -22720,7 +22694,7 @@
                 ]
             },
             "TabularIncluded": {
-                "description": "A reviewer's inclusion: an entity of `label` at `location` that detection\nmissed (a false negative). It starts the entity's trail, never follows a\nbirth, and the entity is redacted like any detected one.",
+                "description": "A reviewer's inclusion: an entity at `location` that detection missed.\n\nA false negative. It starts the entity's trail, never follows a birth, and\nthe entity is redacted like any detected one.",
                 "type": "object",
                 "properties": {
                     "attribution": {
@@ -22789,7 +22763,7 @@
                 ]
             },
             "TabularManual": {
-                "description": "A reviewer's decision about an entity: they suppressed, confirmed,\nrelabelled, or relocated it.\n\nIts provenance is a person's decision, not a recognizer's, so the trail\nrecords who made it, what it set, and *why* (an [`Attribution`], when\nsupplied).",
+                "description": "A reviewer's decision to suppress, confirm, relabel, or relocate an entity.\n\nIts provenance is a person's decision, not a recognizer's, so the trail\nrecords who made it, what it set, and *why* (an [`Attribution`], when\nsupplied).",
                 "type": "object",
                 "properties": {
                     "attribution": {
@@ -22926,7 +22900,7 @@
                 ]
             },
             "TabularPattern": {
-                "description": "Detail of a pattern or dictionary recognition: what it found, where, and by\nwhich rule.\n\nThe [`PatternRule`] in `rule` of the `recognizer` matched `label` at\n`location`.",
+                "description": "Detail of a pattern or dictionary recognition: what, where, and by which\nrule.\n\nThe [`PatternRule`] in `rule` of the `recognizer` matched `label` at\n`location`.",
                 "type": "object",
                 "properties": {
                     "label": {
@@ -22974,7 +22948,7 @@
                 ]
             },
             "TabularRedacted": {
-                "description": "The redaction *execution*: the entity was hidden by applying the decision\na [`Selected`] event records, at a location.\n\nIt names that selection event by its hash, so which operator ran, why, and\nhow much its output leaks are read from the decision itself, see\n[`AuditLog::applied_selection`]. [`AuditLog::verify`] checks the link names\nan earlier selection event on the same trail. `location` is where the\noperator wrote: the entity's location, with a mark resolved to the span it\ncovers.\n\n[`AuditLog::applied_selection`]: crate::entity::audit::AuditLog::applied_selection\n[`AuditLog::verify`]: crate::entity::audit::AuditLog::verify",
+                "description": "The redaction *execution*: the entity was hidden as a [`Selected`] event\ndecided.\n\nIt records the location the operator wrote.\n\nIt names that selection event by its hash, so which operator ran, why, and\nhow much its output leaks are read from the decision itself, see\n[`AuditLog::applied_selection`]. [`AuditLog::verify`] checks the link names\nan earlier selection event on the same trail. `location` is where the\noperator wrote: the entity's location, with a mark resolved to the span it\ncovers.\n\n[`AuditLog::applied_selection`]: crate::entity::audit::AuditLog::applied_selection\n[`AuditLog::verify`]: crate::entity::audit::AuditLog::verify",
                 "type": "object",
                 "properties": {
                     "location": {
@@ -23080,6 +23054,33 @@
                 "required": [
                     "recognizer",
                     "keyword"
+                ]
+            },
+            "TabularReportPart": {
+                "type": "object",
+                "properties": {
+                    "entities": {
+                        "type": "array",
+                        "items": {
+                            "$ref": "#/components/schemas/TabularEntity"
+                        }
+                    },
+                    "id": {
+                        "type": "array",
+                        "items": {
+                            "type": "string"
+                        },
+                        "minItems": 1
+                    },
+                    "modality": {
+                        "type": "string",
+                        "const": "tabular"
+                    }
+                },
+                "required": [
+                    "id",
+                    "modality",
+                    "entities"
                 ]
             },
             "TabularRetag": {
@@ -23254,7 +23255,7 @@
                 ]
             },
             "TextAnnotated": {
-                "description": "Detail of an annotation: what became known about an entity besides a\ndecision about it.\n\nEach field that is set gives the entity that value; one left unset keeps\nwhat the entity had. An annotation decides nothing about redaction: it\nplaces the entity in another coordinate space for the same content (a\nchunk's finding in its document, a reviewer's mark resolved to the span it\ncovers), shifts where it matched in the text it was recognized in, or\ndescribes it (its language, its coreference cluster).",
+                "description": "Detail of an annotation: what became known about an entity, not a decision.\n\nEach field that is set gives the entity that value; one left unset keeps\nwhat the entity had. An annotation decides nothing about redaction: it\nplaces the entity in another coordinate space for the same content (a\nchunk's finding in its document, a reviewer's mark resolved to the span it\ncovers), shifts where it matched in the text it was recognized in, or\ndescribes it (its language, its coreference cluster).",
                 "type": "object",
                 "properties": {
                     "coref": {
@@ -23274,6 +23275,30 @@
                         "$ref": "#/components/schemas/Range_of_uint"
                     }
                 }
+            },
+            "TextArtifactPart": {
+                "type": "object",
+                "properties": {
+                    "artifact": {
+                        "$ref": "#/components/schemas/Tokens"
+                    },
+                    "id": {
+                        "type": "array",
+                        "items": {
+                            "type": "string"
+                        },
+                        "minItems": 1
+                    },
+                    "modality": {
+                        "type": "string",
+                        "const": "text"
+                    }
+                },
+                "required": [
+                    "id",
+                    "modality",
+                    "artifact"
+                ]
             },
             "TextAuditEvent": {
                 "description": "One node of an entity's audit DAG: something that happened to the entity.\n\nIt records the effect on confidence and its tamper-evident links.\n\nEvents are recorded on an entity's [`AuditLog`], forming the full audit\ntrail of its life: each recognizer that found it, the fusion that\njoined them, any score calibration, and the redaction that hid it. The\nuniform spine (resulting score, when) is the same for every event; the\n[`kind`] carries the event-specific detail, who acted (read whatever the\nkind with [`actor`]), *and* the explanation of why the event happened.\n\nEach event links to its [`parents`] by their [`hash`]: a birth event (a\nrecognition or a reviewer's inclusion) has no parents, a normal step has\none, and a [fusion](crate::entity::Entity::fuse) has several. Its own\n[`hash`] folds the payload together with the parents' hashes, so altering\nany event breaks every event downstream of it: [`AuditLog::verify`] walks\nthe DAG and reports the first break.\n\n`entity.confidence` always equals the [`confidence`] of the most recent\nevent. The confidence *flowing in* is not stored: it is the parents'\n[`confidence`], recovered from the DAG.\n\n[`AuditLog`]: crate::entity::audit::AuditLog\n[`AuditLog::verify`]: crate::entity::audit::AuditLog::verify\n[`kind`]: AuditEvent::kind\n[`actor`]: AuditEvent::actor\n[`parents`]: AuditEvent::parents\n[`hash`]: AuditEvent::hash\n[`confidence`]: AuditEvent::confidence",
@@ -23733,7 +23758,7 @@
                 ]
             },
             "TextFused": {
-                "description": "Several detections of the same finding were fused into this one entity,\nlocated at the span that covers them all.",
+                "description": "Several detections of the same finding, fused into this one entity.\n\nIt is located at the span that covers them all.",
                 "type": "object",
                 "properties": {
                     "location": {
@@ -23776,7 +23801,7 @@
                 ]
             },
             "TextIncluded": {
-                "description": "A reviewer's inclusion: an entity of `label` at `location` that detection\nmissed (a false negative). It starts the entity's trail, never follows a\nbirth, and the entity is redacted like any detected one.",
+                "description": "A reviewer's inclusion: an entity at `location` that detection missed.\n\nA false negative. It starts the entity's trail, never follows a birth, and\nthe entity is redacted like any detected one.",
                 "type": "object",
                 "properties": {
                     "attribution": {
@@ -23832,7 +23857,7 @@
                 ]
             },
             "TextManual": {
-                "description": "A reviewer's decision about an entity: they suppressed, confirmed,\nrelabelled, or relocated it.\n\nIts provenance is a person's decision, not a recognizer's, so the trail\nrecords who made it, what it set, and *why* (an [`Attribution`], when\nsupplied).",
+                "description": "A reviewer's decision to suppress, confirm, relabel, or relocate an entity.\n\nIts provenance is a person's decision, not a recognizer's, so the trail\nrecords who made it, what it set, and *why* (an [`Attribution`], when\nsupplied).",
                 "type": "object",
                 "properties": {
                     "attribution": {
@@ -23969,7 +23994,7 @@
                 ]
             },
             "TextPattern": {
-                "description": "Detail of a pattern or dictionary recognition: what it found, where, and by\nwhich rule.\n\nThe [`PatternRule`] in `rule` of the `recognizer` matched `label` at\n`location`.",
+                "description": "Detail of a pattern or dictionary recognition: what, where, and by which\nrule.\n\nThe [`PatternRule`] in `rule` of the `recognizer` matched `label` at\n`location`.",
                 "type": "object",
                 "properties": {
                     "label": {
@@ -24017,7 +24042,7 @@
                 ]
             },
             "TextRedacted": {
-                "description": "The redaction *execution*: the entity was hidden by applying the decision\na [`Selected`] event records, at a location.\n\nIt names that selection event by its hash, so which operator ran, why, and\nhow much its output leaks are read from the decision itself, see\n[`AuditLog::applied_selection`]. [`AuditLog::verify`] checks the link names\nan earlier selection event on the same trail. `location` is where the\noperator wrote: the entity's location, with a mark resolved to the span it\ncovers.\n\n[`AuditLog::applied_selection`]: crate::entity::audit::AuditLog::applied_selection\n[`AuditLog::verify`]: crate::entity::audit::AuditLog::verify",
+                "description": "The redaction *execution*: the entity was hidden as a [`Selected`] event\ndecided.\n\nIt records the location the operator wrote.\n\nIt names that selection event by its hash, so which operator ran, why, and\nhow much its output leaks are read from the decision itself, see\n[`AuditLog::applied_selection`]. [`AuditLog::verify`] checks the link names\nan earlier selection event on the same trail. `location` is where the\noperator wrote: the entity's location, with a mark resolved to the span it\ncovers.\n\n[`AuditLog::applied_selection`]: crate::entity::audit::AuditLog::applied_selection\n[`AuditLog::verify`]: crate::entity::audit::AuditLog::verify",
                 "type": "object",
                 "properties": {
                     "location": {
@@ -24348,6 +24373,33 @@
                 "required": [
                     "recognizer",
                     "keyword"
+                ]
+            },
+            "TextReportPart": {
+                "type": "object",
+                "properties": {
+                    "entities": {
+                        "type": "array",
+                        "items": {
+                            "$ref": "#/components/schemas/TextEntity"
+                        }
+                    },
+                    "id": {
+                        "type": "array",
+                        "items": {
+                            "type": "string"
+                        },
+                        "minItems": 1
+                    },
+                    "modality": {
+                        "type": "string",
+                        "const": "text"
+                    }
+                },
+                "required": [
+                    "id",
+                    "modality",
+                    "entities"
                 ]
             },
             "TextRetag": {
@@ -27069,9 +27121,16 @@
                 }
             },
             "WorkspaceReview": {
-                "description": "Response type for a review: a named discussion on a document with an explicit\napproval lifecycle (0..N per document, concurrent per audience), opened explicitly. It\ncarries a `reviewStatus`, a `displayName`, its `assignees` (0..N reviewers), the\n`detectionId` it is currently reviewing, and the `redactionId` it approved, if any; its\nstream is a [`WorkspaceReviewEntry`] timeline.",
+                "description": "Response type for a review: a named discussion on a document with an explicit\napproval lifecycle (0..N per document, concurrent per audience), opened explicitly. It\ncarries a `reviewStatus`, a `displayName`, its `assignees` (0..N reviewers), their\n`approvals` (each of one redaction), and the `redactionId` its quorum approved, if\nany; its stream is a [`WorkspaceReviewEntry`] timeline.",
                 "type": "object",
                 "properties": {
+                    "approvals": {
+                        "description": "The assignees' current approvals, oldest first. Each names the redaction\nit endorses; the review is approved once enough name the same one.",
+                        "type": "array",
+                        "items": {
+                            "$ref": "#/components/schemas/WorkspaceReviewApproval"
+                        }
+                    },
                     "assignees": {
                         "description": "The reviewers assigned to this review (empty when unassigned).",
                         "type": "array",
@@ -27092,10 +27151,6 @@
                         "type": "string",
                         "format": "date-time"
                     },
-                    "detectionId": {
-                        "description": "The detection the review is currently reviewing, if any.",
-                        "$ref": "#/components/schemas/DetectionId"
-                    },
                     "displayName": {
                         "description": "The review's title.",
                         "type": "string"
@@ -27111,7 +27166,7 @@
                         "format": "uuid"
                     },
                     "redactionId": {
-                        "description": "The redaction bound by an approval: the first approver to name one binds\nit, so it may be present on a `partially_approved` review as well as an\n`approved` one, and an approved review may have none.",
+                        "description": "The redaction the review's quorum approved: its output. Present exactly\nwhen the review is `approved`.",
                         "$ref": "#/components/schemas/RedactionId"
                     },
                     "reviewStatus": {
@@ -27135,8 +27190,38 @@
                     "author",
                     "reviewStatus",
                     "assignees",
+                    "approvals",
                     "createdAt",
                     "updatedAt"
+                ]
+            },
+            "WorkspaceReviewApproval": {
+                "description": "One assignee's approval of a redaction of the review's document.",
+                "type": "object",
+                "properties": {
+                    "accountId": {
+                        "description": "The approving assignee.",
+                        "type": "string",
+                        "format": "uuid"
+                    },
+                    "approvedAt": {
+                        "description": "When the assignee approved it.",
+                        "type": "string",
+                        "format": "date-time"
+                    },
+                    "redactionId": {
+                        "description": "The redaction this approval endorses.",
+                        "allOf": [
+                            {
+                                "$ref": "#/components/schemas/RedactionId"
+                            }
+                        ]
+                    }
+                },
+                "required": [
+                    "accountId",
+                    "redactionId",
+                    "approvedAt"
                 ]
             },
             "WorkspaceReviewAssigneePathParams": {
@@ -27157,29 +27242,6 @@
                 "required": [
                     "reviewId",
                     "accountId"
-                ]
-            },
-            "WorkspaceReviewDetectionPathParams": {
-                "description": "Path parameters addressing a review-to-detection link.",
-                "type": "object",
-                "properties": {
-                    "detectionId": {
-                        "description": "Opaque identifier of the detection to reference.",
-                        "allOf": [
-                            {
-                                "$ref": "#/components/schemas/DetectionId"
-                            }
-                        ]
-                    },
-                    "reviewId": {
-                        "description": "Unique identifier of the review.",
-                        "type": "string",
-                        "format": "uuid"
-                    }
-                },
-                "required": [
-                    "reviewId",
-                    "detectionId"
                 ]
             },
             "WorkspaceReviewEntry": {
@@ -27249,7 +27311,7 @@
                 ]
             },
             "WorkspaceReviewEvent": {
-                "description": "One non-message entry in a review timeline (opened, renamed, redetected, an\nassignment change, submitted, changes requested, approved, or reopened).",
+                "description": "One non-message entry in a review timeline (opened, renamed, an assignment\nchange, submitted, changes requested, approved, or reopened).",
                 "type": "object",
                 "properties": {
                     "actor": {

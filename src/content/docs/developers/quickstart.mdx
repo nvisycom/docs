@@ -93,10 +93,8 @@ export NVISY_API="https://api.nvisy.com"
    `201 Created`:
 
    ```bash
-   curl "$NVISY_API/workspaces/$WORKSPACE_ID/detections/$DETECTION_ID/redactions" \
-     -H "Authorization: Bearer $NVISY_API_TOKEN" \
-     -H "Content-Type: application/json" \
-     -d '{}'
+   curl -X POST "$NVISY_API/workspaces/$WORKSPACE_ID/detections/$DETECTION_ID/redactions" \
+     -H "Authorization: Bearer $NVISY_API_TOKEN"
    ```
 
    Keep `outputDocumentId` from the response:

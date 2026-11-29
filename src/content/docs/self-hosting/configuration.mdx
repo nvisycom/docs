@@ -12,8 +12,9 @@ at startup.
 Durations accept forms like `500ms`, `30s`, `1h 30m`, `30d`, and `1w`.
 
 <Aside>
-With Docker Compose, the production file sets the core settings for you. Set
-anything else with an override file: see
+With Docker Compose, the production file sets the core settings for you, and
+reads `CLIENT_IP_SOURCE`, `COOKIE_SECURE`, and `SIGNUP_ENABLED` from
+`docker/.env`. Set anything else with an override file: see
 [Set more options](/self-hosting/install/#set-more-options).
 </Aside>
 
@@ -27,6 +28,7 @@ anything else with an override file: see
 | `REQUEST_TIMEOUT` | `30s` | A request that runs longer gets a `500`. |
 | `CLIENT_IP_SOURCE` | `ConnectInfo` | Where the caller's IP comes from, for activity and security records. `ConnectInfo` is the TCP peer. Behind a proxy, use the header it sets: `RightmostXForwardedFor`, `XRealIp`, `CfConnectingIp`, `TrueClientIp`, `FlyClientIp`, `CloudFrontViewerAddress`, or `XEnvoyExternalAddress`. |
 | `COOKIE_SECURE` | `true` | Mark session cookies HTTPS-only. Set `false` only for local HTTP testing. |
+| `SIGNUP_ENABLED` | `true` | Whether new accounts can be created, by password sign-up or by a first Google or Microsoft sign-in. Existing accounts sign in either way. `GET /capabilities/auth` reports it as `signupEnabled`. |
 | `MAX_BODY_BYTES` | `4194304` (4 MiB) | Largest request body, except uploads. |
 | `MAX_FILE_BODY_BYTES` | `524288000` (500 MiB) | Largest upload request. Workspaces can set a lower limit. |
 

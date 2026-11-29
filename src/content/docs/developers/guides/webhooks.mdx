@@ -60,21 +60,22 @@ Each delivery is a JSON `POST`:
 
 ```json
 {
+  "deliveryId": "0199a6fa-…",
   "event": "detection.completed",
-  "message": "…",
   "context": {
-    "webhook_id": "0199a6f9-…",
-    "workspace_id": "0199a6f2-…",
-    "resource_id": "0199a6f4-…",
-    "resource_type": "detection",
-    "account_id": "0199a6f1-…"
+    "webhookId": "0199a6f9-…",
+    "workspaceId": "0199a6f2-…",
+    "resourceId": "0199a6f4-…",
+    "resourceType": "detection",
+    "accountId": "0199a6f1-…"
   },
   "timestamp": "2026-11-28T10:00:00Z"
 }
 ```
 
-`resource_id` is the ID of the thing the event is about. `resource_type`,
-`account_id` (who caused the event), and `metadata` are included when they
+`deliveryId` identifies the delivery and stays the same on every retry.
+`resourceId` is the ID of the thing the event is about. `resourceType`,
+`accountId` (who caused the event), and `metadata` are included when they
 apply. Fetch the resource from the API for its current state.
 
 These headers come with every delivery:
@@ -82,7 +83,7 @@ These headers come with every delivery:
 | Header                 | Value                                                 |
 | ---------------------- | ----------------------------------------------------- |
 | `X-Webhook-Event`      | The event name.                                       |
-| `X-Webhook-Request-Id` | A unique ID for this delivery attempt. Quote it when asking for support. |
+| `X-Webhook-Delivery-Id` | The delivery's ID, the same as `deliveryId`, and the same on every retry. |
 | `X-Webhook-Timestamp`  | When it was sent, in Unix seconds.                    |
 | `X-Webhook-Signature`  | `sha256=` followed by the signature, in hex.          |
 
@@ -176,8 +177,8 @@ This also resets the failure count. The webhook's `consecutiveFailures`,
 `lastSuccessAt`, and `lastFailureAt` show how deliveries are going.
 
 <Aside>
-  Deliveries can arrive more than once or out of order, and each attempt has
-  a new `X-Webhook-Request-Id`. Make your handler safe to run twice for the
-  same `event` and `resource_id`, and fetch the resource rather than relying
-  on the order of events.
+  A delivery can arrive more than once, and deliveries can arrive out of
+  order. Drop a delivery whose `X-Webhook-Delivery-Id` you've already
+  processed, and fetch the resource rather than relying on the order of
+  events.
 </Aside>
