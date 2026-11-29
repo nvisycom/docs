@@ -3,7 +3,7 @@ title: Use a template
 description: Start from HIPAA, GDPR, PCI DSS, or CCPA.
 ---
 
-import { Steps } from "@astrojs/starlight/components";
+import { Aside, Steps } from "@astrojs/starlight/components";
 
 Templates create a policy that follows a regulation's rules, which you can then edit like any other. Creating a policy needs the Admin role or higher.
 
@@ -25,6 +25,10 @@ The new policy appears in **Policies** as an authored policy. Editing it doesn't
 Removes protected health information under HIPAA §164.514.
 
 - **De-identification method**: **Safe Harbor**, **Limited Data Set** or **Expert Determination**.
+
+<Aside type="caution">
+A **Limited Data Set** is not de-identified. It keeps some identifiers, such as dates and towns, so it is still protected health information under HIPAA: you can share it only for research, public health, or health care operations, under a data use agreement. Choose **Safe Harbor** or **Expert Determination** for de-identified output.
+</Aside>
 - **Account identifiers**: **Standard** covers bank accounts, IBANs and payment cards. **Extended** also covers crypto wallet addresses.
 
 ### GDPR Article 9

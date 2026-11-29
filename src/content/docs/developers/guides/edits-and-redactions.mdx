@@ -42,8 +42,9 @@ curl -X PATCH "$NVISY_API/workspaces/$WORKSPACE_ID/detections/$DETECTION_ID" \
 ```
 
 Edits go in lists by modality: `text`, `image`, `audio`, and `tabular`. A text
-location's `span` is a byte range in the document's extracted text. An `add`
-whose label the policy doesn't cover is recorded but not redacted.
+location's `span` is a range of UTF-8 byte offsets, not character offsets, in
+the document's extracted text. An `add` whose label the policy doesn't cover
+is recorded but not redacted.
 
 ### Concurrent edits
 

@@ -36,6 +36,7 @@ private network.
    `NVISY_CONFIG_DIR` to use a different folder.
 
    ```bash
+   umask 077   # keep the keys readable by their owner only
    mkdir -p config
    openssl genpkey -algorithm ed25519 -out config/private.pem
    openssl pkey -in config/private.pem -pubout -out config/public.pem
@@ -153,6 +154,10 @@ services:
 docker compose -f compose.prod.yaml -f compose.prod.override.yaml up -d
 ```
 
+Pass both files to every later command too (`up`, `pull`, `restart`, `logs`).
+A command with only `compose.prod.yaml` recreates the server without your
+override settings.
+
 Values in the override can reference `docker/.env` the same way the main file
 does, for example `GOOGLE_CLIENT_SECRET: ${GOOGLE_CLIENT_SECRET}`.
 
@@ -181,3 +186,6 @@ change them, or `COMPOSE_PROFILES`, apply and restart:
 docker compose -f compose.prod.yaml up -d
 docker compose -f compose.prod.yaml restart server
 ```
+
+If you use an [override file](#set-more-options), add
+`-f compose.prod.override.yaml` after `-f compose.prod.yaml` in both commands.

@@ -3979,7 +3979,7 @@
                     "Reviews"
                 ],
                 "summary": "Unassign a reviewer",
-                "description": "Removes a reviewer from a review. Assignment is metadata and does not change the review's status. Requires AssignReviews.",
+                "description": "Removes a reviewer from a review, deleting their approval if they gave one. Losing an approval can only demote: an approved review whose redaction falls below the required number of approvals returns to partially_approved (or in_review when none are left) and drops its output, and a partially_approved review with none left returns to in_review. Requires AssignReviews.",
                 "parameters": [
                     {
                         "in": "path",
@@ -7565,7 +7565,7 @@
                     "Detections"
                 ],
                 "summary": "Edit a detection",
-                "description": "Sets the detection's accumulated reviewer edits (suppress a false positive, retag a detection, or add one the analysis missed), or clears them when `edits` is omitted. The edits are validated against the detection's analysis before being stored (400 on an unknown target or modality mismatch), persist on the detection, and are layered over its base analysis at redact time so they survive between redactions. Pass the `editSetRev` you last read; a stale value is rejected with 409. Requires RunRedactions.",
+                "description": "Sets the detection's accumulated reviewer edits (suppress a false positive, retag a detection, or add one the analysis missed), or clears them when `edits` is omitted. The edits are validated against the detection's analysis before being stored (400 on an unknown target or modality mismatch), persist on the detection, and are layered over its base analysis at redact time so they survive between redactions. Text spans are UTF-8 byte offsets into the decoded text, not character offsets. Pass the `editSetRev` you last read; a stale value is rejected with 409. Requires RunRedactions.",
                 "parameters": [
                     {
                         "in": "path",
@@ -8209,7 +8209,7 @@
                     "Detections"
                 ],
                 "summary": "Get detection findings",
-                "description": "Returns the detection's detected findings (the analyzed document) for review.",
+                "description": "Returns the detection's base analysis: what detection found, without reviewer edits. The edits are stored on the detection (`editSet`) and applied at redact time; a redaction's applied result is its review audit.",
                 "parameters": [
                     {
                         "in": "path",
@@ -8644,7 +8644,7 @@
                     "Redactions"
                 ],
                 "summary": "Get redaction review",
-                "description": "Returns the redaction's review audit: the detection analysis with the reviewer's edits applied and the per-entity redaction outcome recorded.",
+                "description": "Returns the redaction's review audit: the detection's base analysis with the reviewer edits in force at redact time applied, and the per-entity redaction outcome recorded. Unlike the detection's findings, it is fixed once the redaction is made.",
                 "parameters": [
                     {
                         "in": "path",
@@ -15749,7 +15749,8 @@
                         "description": "Display name of the workspace (2-32 characters).",
                         "type": "string",
                         "maxLength": 32,
-                        "minLength": 2
+                        "minLength": 2,
+                        "pattern": "\\S"
                     },
                     "handle": {
                         "description": "Optional handle. Derived from the display name when omitted.",
@@ -15772,7 +15773,8 @@
                         "description": "The comment text (1-10000 characters).",
                         "type": "string",
                         "maxLength": 10000,
-                        "minLength": 1
+                        "minLength": 1,
+                        "pattern": "\\S"
                     }
                 },
                 "required": [
@@ -15795,7 +15797,8 @@
                         "description": "Human-readable connection display name.",
                         "type": "string",
                         "maxLength": 255,
-                        "minLength": 1
+                        "minLength": 1,
+                        "pattern": "\\S"
                     },
                     "isActive": {
                         "description": "Whether the connection is enabled. Omit to default to active; set `false`\nto create it disabled.",
@@ -16015,7 +16018,8 @@
                         "description": "The review's title (1-255 characters).",
                         "type": "string",
                         "maxLength": 255,
-                        "minLength": 1
+                        "minLength": 1,
+                        "pattern": "\\S"
                     }
                 },
                 "required": [
@@ -20852,7 +20856,8 @@
                         "description": "Human-readable display name for the promoted policy (1-255 characters).",
                         "type": "string",
                         "maxLength": 255,
-                        "minLength": 1
+                        "minLength": 1,
+                        "pattern": "\\S"
                     }
                 },
                 "required": [
@@ -21196,7 +21201,8 @@
                         "description": "The new title (1-255 characters). Omitting the field leaves the current\ntitle unchanged.",
                         "type": "string",
                         "maxLength": 255,
-                        "minLength": 1
+                        "minLength": 1,
+                        "pattern": "\\S"
                     }
                 }
             },
@@ -21570,7 +21576,7 @@
                 }
             },
             "ReviewStatus": {
-                "description": "The lifecycle state of a review (a reviewer-opened discussion thread on a\ndocument).\n\nCorresponds to the `REVIEW_STATUS` `PostgreSQL` enum. The state is driven by\nexplicit reviewer decisions, not by assignment: a review opens at `Draft`;\n`submit` moves it to `InReview`; a reviewer can `request-changes`\n(`ChangesRequested`, from which `submit` returns it to `InReview`) or\n`approve`. An approval reaches `Approved` once the workspace's required number\nof distinct approvals is met, and rests at `PartiallyApproved` in between\n(only reachable when two or more approvals are required). Reopening an\n`Approved` review returns it to `InReview`, as does pointing a review that\nhas approvals at a different detection.",
+                "description": "The lifecycle state of a review (a reviewer-opened discussion thread on a\ndocument).\n\nCorresponds to the `REVIEW_STATUS` `PostgreSQL` enum. The state is driven by\nexplicit reviewer decisions, not by assignment: a review opens at `Draft`;\n`submit` moves it to `InReview`; a reviewer can `request-changes`\n(`ChangesRequested`, from which `submit` returns it to `InReview`) or\n`approve`. Each approval names one redaction of the document, and only\napprovals of the same redaction count toward the workspace's required\nnumber. Requesting changes and reopening clear every approval. Unassigning\nan approver deletes their approval, which can only demote the review.",
                 "oneOf": [
                     {
                         "description": "Opened, edits being assembled; `submit` sends it for review.",
@@ -21588,12 +21594,12 @@
                         "const": "changes_requested"
                     },
                     {
-                        "description": "Some, but not all, required approvals are in. Only reachable when the\nworkspace requires two or more approvals. An approver may already have\nbound the redaction the remaining approvals must endorse.",
+                        "description": "At least one approval is in, but no redaction has the required number\nof approvals yet. Only reachable when the workspace requires two or\nmore. Approvals of different redactions do not combine.",
                         "type": "string",
                         "const": "partially_approved"
                     },
                     {
-                        "description": "Signed off: the required approvals are in. When an approver named a\nredaction, that redaction is the review's output; otherwise the review\nhas none.",
+                        "description": "Signed off: one redaction has the required number of approvals, and\nit is the review's output (`redactionId`). Reopening returns the review\nto `InReview`.",
                         "type": "string",
                         "const": "approved"
                     }
@@ -21851,7 +21857,8 @@
                         "description": "Human-readable name for the connection to be created on success.",
                         "type": "string",
                         "maxLength": 255,
-                        "minLength": 1
+                        "minLength": 1,
+                        "pattern": "\\S"
                     },
                     "root": {
                         "description": "Where to scope the sync: a folder id (Drive, `OneDrive`, Box) or a folder\npath (Dropbox). Omit to use the account root.",
@@ -24684,7 +24691,8 @@
                         "description": "New display name (2-32 characters).",
                         "type": "string",
                         "maxLength": 32,
-                        "minLength": 2
+                        "minLength": 2,
+                        "pattern": "\\S"
                     },
                     "emailAddress": {
                         "description": "New email address (must be valid email format).",
@@ -24724,7 +24732,8 @@
                         "description": "New display name for the workspace (2-32 characters).",
                         "type": "string",
                         "maxLength": 32,
-                        "minLength": 2
+                        "minLength": 2,
+                        "pattern": "\\S"
                     },
                     "settings": {
                         "description": "Replacement workspace settings (approval requirement, data-retention\nrules). When omitted, settings are left unchanged.",
@@ -24740,7 +24749,8 @@
                         "description": "The new comment text (1-10000 characters).",
                         "type": "string",
                         "maxLength": 10000,
-                        "minLength": 1
+                        "minLength": 1,
+                        "pattern": "\\S"
                     }
                 },
                 "required": [
@@ -24759,7 +24769,8 @@
                         "description": "Human-readable connection display name.",
                         "type": "string",
                         "maxLength": 255,
-                        "minLength": 1
+                        "minLength": 1,
+                        "pattern": "\\S"
                     },
                     "isActive": {
                         "description": "Whether the connection is enabled. `false` disables it (pausing scheduled\nsyncs and rejecting manual ones); omit to leave unchanged.",

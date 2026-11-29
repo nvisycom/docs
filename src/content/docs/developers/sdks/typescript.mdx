@@ -81,7 +81,9 @@ try {
   await nvisy.detections.getAnalysis(workspaceId, detectionId);
 } catch (error) {
   if (error instanceof NvisyApiError && error.statusCode === 409) {
-    // Not complete yet.
+    // Not complete yet: try again later.
+  } else {
+    throw error;
   }
 }
 ```

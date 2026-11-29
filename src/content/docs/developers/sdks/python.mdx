@@ -102,14 +102,18 @@ A failed request raises `NvisyApiError`, with `status_code`, `error_name`
 What works in 0.2.0, against the current API:
 
 - Workspaces, members, documents (upload, list, download, delete),
-  redactions, reviews, webhooks, API tokens, notifications, and listing
-  policies.
+  redactions, review comments and assignees, webhooks, API tokens,
+  notifications, and listing policies.
 
 What doesn't:
 
 - Detections. `create_detection` calls an endpoint that no longer exists,
   and `get_detection` and `get_analysis` can't read the current responses.
   Use `client.http` as in the example.
+- The review lifecycle. 0.2.0 has `verify_review`, `link_detection`, and
+  `link_redaction` from an older flow, and no submit, request-changes, or
+  approve. Call `/submit`, `/request-changes`, and `/approve` (with a
+  `redactionId`) through `client.http`; see [Reviews](/developers/guides/reviews/).
 - Creating policies, workspace analytics, and invite codes: their models
   don't match the current API.
 - `client.pipelines` and `detections.list_pipeline_detections` are for a

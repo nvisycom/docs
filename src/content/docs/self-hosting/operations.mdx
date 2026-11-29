@@ -46,6 +46,7 @@ The server needs three key files. Generate them once, for a new deployment
 only:
 
 ```bash
+umask 077   # keep the keys readable by their owner only
 openssl genpkey -algorithm ed25519 -out private.pem
 openssl pkey -in private.pem -pubout -out public.pem
 head -c 32 /dev/urandom > encryption.key
@@ -101,6 +102,9 @@ hardware.
    docker compose -f compose.prod.yaml pull server
    docker compose -f compose.prod.yaml up -d
    ```
+
+   If you use an [override file](/self-hosting/install/#set-more-options),
+   add `-f compose.prod.override.yaml` after `-f compose.prod.yaml` in both.
 
 </Steps>
 

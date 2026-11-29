@@ -90,6 +90,9 @@ Send `"source": "inline"` with a `definition`:
   "displayName": "Support tickets",
   "definition": {
     "name": "Support tickets",
+    "scopes": [
+      { "name": "contact", "labels": ["email_address", "phone_number"] }
+    ],
     "rules": [
       {
         "id": "0199a6f8-0000-7000-8000-000000000001",
@@ -120,13 +123,16 @@ Send `"source": "inline"` with a `definition`:
 
 A definition has:
 
+- `scopes`: what the policy detects. Each scope is a `name` and a list of
+  `labels`, and the policy finds every label in any of its scopes. A label no
+  scope names is never detected, so rules about it never fire.
 - `rules`: checked in order for each finding; the **first match wins**. Each
   rule has an `id` (a UUID you choose) and a `name`, and is one of:
   - `predicated`: a `predicate` and the `action` to take when it matches.
   - `table`: a list of `operators`, each a `label` and its `action`.
 - `fallback`: what to do with a finding no rule matches.
-- `scopes`: named lists of labels, which rules can refer to with the
-  `labelInScope` predicate.
+
+Rules can also refer to a scope by name with the `labelInScope` predicate.
 
 An action sets a redaction method for each modality: `text`, `image`,
 `audio`, and `tabular`.

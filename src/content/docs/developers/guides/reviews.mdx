@@ -42,9 +42,10 @@ curl "$NVISY_API/workspaces/$WORKSPACE_ID/documents/$DOCUMENT_ID/reviews" \
   -d '{"displayName": "Release to auditor"}'
 ```
 
-`displayName` is required, 1–255 characters. A review belongs to the document,
-not to one detection or redaction, so you can open it before you've run
-anything and keep it open while you detect and redact again. A document can
+`displayName` is required: 1–255 characters and not blank, or the request
+gets `400`. A review belongs to the document, not to one detection or
+redaction, so you can open it before you've run anything and keep it open
+while you detect and redact again. A document can
 have any number of reviews.
 
 ## Assign reviewers
@@ -55,7 +56,11 @@ curl -X POST "$NVISY_API/workspaces/$WORKSPACE_ID/reviews/$REVIEW_ID/assignees/$
 ```
 
 `DELETE` on the same path unassigns. Assigning doesn't change the status, and
-assigning someone twice is harmless.
+assigning someone twice is harmless. Unassigning a reviewer deletes their
+approval, if they gave one, which can move the review back: an `approved`
+review whose redaction drops below the required approvals returns to
+`partially_approved`, or to `in_review` if no approvals are left, and loses
+its output.
 
 ## Approve
 
