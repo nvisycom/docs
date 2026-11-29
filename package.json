@@ -31,7 +31,7 @@
 		"@biomejs/biome": "^2.6.9",
 		"@readme/openapi-parser": "^11.0.0",
 		"@scalar/openapi-types": "^0.9.10",
-		"typescript": "^6.0.3"
+		"typescript": "^7.0.2"
 	},
 	"overrides": {
 		"form-data": "^4.0.6"
