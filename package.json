@@ -17,18 +17,18 @@
 		"ci": "biome ci --skip-parse-errors ."
 	},
 	"dependencies": {
-		"@astrojs/starlight": "^0.43.2",
-		"@lucide/astro": "^1.81.0",
-		"astro": "^7.4.13",
-		"sharp": "^0.35.5",
-		"starlight-links-validator": "^0.27.1",
+		"@astrojs/starlight": "^0.43.3",
+		"@lucide/astro": "^1.94.0",
+		"astro": "^7.5.2",
+		"sharp": "^0.35.6",
+		"starlight-links-validator": "^0.27.2",
 		"starlight-llms-txt": "^0.12.0",
-		"starlight-openapi": "^0.27.1",
+		"starlight-openapi": "^0.27.2",
 		"starlight-sidebar-topics": "^0.9.0"
 	},
 	"devDependencies": {
 		"@astrojs/check": "^0.9.12",
-		"@biomejs/biome": "^2.6.9",
+		"@biomejs/biome": "^2.6.11",
 		"@readme/openapi-parser": "^11.0.0",
 		"@scalar/openapi-types": "^0.9.10",
 		"typescript": "^6.0.3"
